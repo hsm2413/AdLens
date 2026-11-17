@@ -2,6 +2,7 @@ import { type FormEvent, type ReactNode, useEffect, useMemo, useState } from 're
 import { ErrorBoundary } from '@/components/error-boundary';
 import NotFound from '@/pages/not-found';
 import { analyzeGoal, buildExperimentIdea, decisionSummary, type MediaChannel, type ConversionEvent } from '@/lib/decision-engine';
+import { MAX_CAMPAIGN_VALUE, MAX_SIMULATION_MULTIPLIER, INPUT_TEXT_LIMIT, numericInputError, simulationBudgetError, percentInputError, isValidNumericInput, isSafeCampaignNumber, formatSafeCount, formatSafeMoney, formatSafePercent, formatFullMoney, formatFullCount, type CampaignNumberKind } from '@/lib/numeric-safety';
 import {
   ArrowLeft,
   ArrowRight,
@@ -74,7 +75,7 @@ const fieldCopy: Record<keyof CampaignDraft, { label: string; hint: string; unit
   revenue: { label: '매출', hint: '캠페인으로 발생한 총 매출', unit: '원' },
 };
 
-const numberFormat = new Intl.NumberFormat('ko-KR');
+const fieldNumberKind = (field: keyof CampaignDraft): CampaignNumberKind => field === 'spend' || field === 'revenue' ? 'money' : 'count';
 const debugStateKey = '__adlens_debug_installed__';
 const debugPreviousUrlKey = '__adlens_debug_previous_url__';
 
@@ -158,22 +159,22 @@ function useDebugLifecycle(component: string) {
   }, [component]);
 }
 
-function isValidDraftValue(value: unknown): value is string {
-  return typeof value === 'string' && (value === '' || (Number.isFinite(Number(value)) && Number(value) >= 0));
+function isValidDraftValue(value: unknown, field: keyof CampaignDraft): value is string {
+  return isValidNumericInput(value, fieldNumberKind(field), true);
 }
 
 function isCampaignDraft(value: unknown): value is CampaignDraft {
   if (!value || typeof value !== 'object') return false;
   const draft = value as Partial<Record<keyof CampaignDraft, unknown>>;
-  return (Object.keys(fieldCopy) as (keyof CampaignDraft)[]).every((field) => isValidDraftValue(draft[field]));
+  return (Object.keys(fieldCopy) as (keyof CampaignDraft)[]).every((field) => isValidDraftValue(draft[field], field));
 }
 
 function isCampaignData(value: unknown): value is CampaignData {
   if (!value || typeof value !== 'object') return false;
   const data = value as Partial<Record<keyof CampaignData, unknown>>;
   return (Object.keys(fieldCopy) as (keyof CampaignData)[]).every(
-    (field) => typeof data[field] === 'number' && Number.isFinite(data[field]) && data[field] >= 0,
-  );
+    (field) => isSafeCampaignNumber(data[field], fieldNumberKind(field)),
+  ) && data.clicks! <= data.impressions! && data.conversions! <= data.clicks!;
 }
 
 function readPersistedCampaignState(): PersistedCampaignState {
@@ -207,22 +208,19 @@ function parseDraft(draft: CampaignDraft): CampaignData {
 }
 
 function formatNumber(value: number) {
-  return Number.isFinite(value) ? numberFormat.format(Math.round(value)) : '—';
+  return formatSafeCount(value);
 }
 
 function formatWon(value: MetricValue) {
-  if (value === null || !Number.isFinite(value)) return '—';
-  return value < 0 ? `-₩${formatNumber(Math.abs(value))}` : `₩${formatNumber(value)}`;
+  return formatSafeMoney(value);
 }
 
 function formatPercent(value: MetricValue, digits: number) {
-  return value === null || !Number.isFinite(value) ? '—' : `${value.toFixed(digits)}%`;
+  return formatSafePercent(value, digits);
 }
 
 function formatSignedPercent(value: MetricValue, digits: number) {
-  if (value === null || !Number.isFinite(value)) return '—';
-  const sign = value > 0 ? '+' : '';
-  return `${sign}${value.toFixed(digits)}%`;
+  return formatSafePercent(value, digits, true);
 }
 
 function calculateMetrics(data: CampaignData) {
@@ -427,17 +425,24 @@ function InputPage({ draft, setDraft, setCampaign }: {
   const [errors, setErrors] = useState<Partial<Record<keyof CampaignDraft, string>>>({});
   const [submitAttempted, setSubmitAttempted] = useState(false);
   const fields = Object.keys(fieldCopy) as (keyof CampaignDraft)[];
-  const isPreviewReady = fields.every(field => draft[field].trim() !== '' && isValidDraftValue(draft[field]))
+  const isPreviewReady = fields.every(field => draft[field].trim() !== '' && isValidDraftValue(draft[field], field))
     && Number(draft.clicks) <= Number(draft.impressions)
     && Number(draft.conversions) <= Number(draft.clicks);
   const preview = isPreviewReady ? calculateExtendedMetrics(parseDraft(draft)) : null;
-  const updateField = (field: keyof CampaignDraft, value: string) => {
-    if (!isValidDraftValue(value)) return;
+  const updateField = (field: keyof CampaignDraft, rawValue: string) => {
+    // Keep an invalid value visible for correction rather than silently
+    // accepting, rounding, or converting it to scientific notation.
+    const value = rawValue.slice(0, INPUT_TEXT_LIMIT);
     setDraft({ ...draft, [field]: value });
+    const inputError = numericInputError(value, fieldNumberKind(field));
     setErrors(current => {
-      const next = { ...current }; delete next[field];
-      if (field === 'impressions' || field === 'clicks') { delete next.impressions; delete next.clicks; }
-      if (field === 'conversions') delete next.conversions;
+      const next = { ...current };
+      if (inputError) next[field] = inputError;
+      else delete next[field];
+      if (field === 'impressions' || field === 'clicks') {
+        if (field !== 'impressions') delete next.impressions;
+        if (field !== 'clicks') delete next.clicks;
+      }
       return next;
     });
   };
@@ -445,7 +450,7 @@ function InputPage({ draft, setDraft, setCampaign }: {
     const next: Partial<Record<keyof CampaignDraft, string>> = {};
     fields.forEach(field => {
       if (draft[field].trim() === '') next[field] = '필수 입력 항목입니다.';
-      else if (!Number.isFinite(Number(draft[field])) || Number(draft[field]) < 0) next[field] = '0 이상의 숫자를 입력하세요.';
+      else { const error = numericInputError(draft[field], fieldNumberKind(field)); if (error) next[field] = error; }
     });
     if (!next.impressions && !next.clicks && Number(draft.clicks) > Number(draft.impressions)) next.clicks = '클릭수는 노출수보다 클 수 없습니다.';
     if (!next.clicks && !next.conversions && Number(draft.conversions) > Number(draft.clicks)) next.conversions = '전환수는 클릭수보다 클 수 없습니다.';
@@ -489,16 +494,16 @@ function InputPage({ draft, setDraft, setCampaign }: {
                 <label key={field} className="block" data-testid={`field-${field}`}>
                   <span className="mb-2 flex items-center gap-1.5 text-[13px] font-bold text-foreground">{copy.label}<span className="text-[10px] font-semibold text-primary">*</span></span>
                   <span className="relative block">
-                    <input type="number" min="0" step={field === 'spend' || field === 'revenue' ? 'any' : '1'}
+                    <input type="text" autoComplete="off" maxLength={INPUT_TEXT_LIMIT}
                       inputMode={field === 'spend' || field === 'revenue' ? 'decimal' : 'numeric'}
                       value={draft[field]} onChange={event => updateField(field, event.target.value)}
                       onKeyDown={event => { if (event.key === 'Enter') event.preventDefault(); }}
                       aria-invalid={Boolean(error)} aria-describedby={error ? `error-${field}` : undefined}
                       data-testid={`input-${field === 'spend' ? 'ad-spend' : field}`}
-                      className={`display-font h-12 w-full rounded-lg border bg-white px-3 pr-8 text-[18px] font-semibold tracking-tight outline-none transition-all placeholder:text-muted-foreground/35 focus:ring-2 focus:ring-primary/10 ${error ? 'border-destructive' : 'border-border focus:border-primary'}`} placeholder="0"/>
+                      className={`display-font h-12 w-full min-w-0 rounded-lg border bg-white px-3 pr-8 text-[16px] font-semibold tracking-tight outline-none transition-all placeholder:text-muted-foreground/35 focus:ring-2 focus:ring-primary/10 ${error ? 'border-destructive' : 'border-border focus:border-primary'}`} placeholder="0"/>
                     <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-medium text-muted-foreground">{copy.unit}</span>
                   </span>
-                  <span className="mt-2 block min-h-4 text-[10px] leading-4 text-muted-foreground">{copy.hint}</span>
+                  <span className="mt-2 block min-h-4 text-[10px] leading-4 text-muted-foreground">{copy.hint} · 최대 {formatFullCount(MAX_CAMPAIGN_VALUE)}</span>
                   {error && <span id={`error-${field}`} role="alert" data-testid={`error-${field === 'spend' ? 'ad-spend' : field}`} className="mt-1 flex items-start gap-1 text-[11px] font-semibold text-destructive"><CircleAlert size={13}/>{error}</span>}
                 </label>
               );
@@ -514,7 +519,7 @@ function InputPage({ draft, setDraft, setCampaign }: {
       <section className="mt-6 animate-rise-in-delay-2" aria-label="실시간 주요 계산 결과">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><div><h2 className="text-lg font-extrabold tracking-tight">주요 계산 결과 <span className="display-font ml-1 text-[11px] font-semibold tracking-normal text-muted-foreground">KEY METRICS</span></h2><p className="mt-1 text-xs text-muted-foreground">입력값을 수정하면 아래 지표가 즉시 바뀝니다.</p></div>{preview ? <span className="flex items-center gap-1.5 text-[11px] font-bold text-accent"><CircleCheck size={14}/> 계산 완료</span> : <span className="text-[11px] text-muted-foreground">5개 항목을 모두 입력해 주세요</span>}</div>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-          {quickMetrics.map(({ label, code, value }) => <div key={code} data-testid={`preview-${code.toLowerCase()}`} className={`rounded-xl border bg-white p-4 shadow-sm sm:p-5 ${code === 'ROAS' ? 'border-primary/35 bg-[#f0f6ff]' : 'border-border'}`}><div className="flex items-center justify-between"><p className="text-xs text-muted-foreground">{label}</p><span className="display-font text-[10px] font-bold text-primary">{code}</span></div><p className={`display-font mt-5 text-[24px] font-bold tracking-[-0.045em] sm:text-[28px] ${code === 'ROAS' ? 'text-primary' : 'text-foreground'}`}>{value}</p></div>)}
+          {quickMetrics.map(({ label, code, value }) => <div key={code} data-testid={`preview-${code.toLowerCase()}`} className={`rounded-xl border bg-white p-4 shadow-sm sm:p-5 ${code === 'ROAS' ? 'border-primary/35 bg-[#f0f6ff]' : 'border-border'}`}><div className="flex items-center justify-between"><p className="text-xs text-muted-foreground">{label}</p><span className="display-font text-[10px] font-bold text-primary">{code}</span></div><p title={value} className={`display-font mt-5 min-w-0 break-all text-[clamp(1.15rem,2.6vw,1.75rem)] font-bold tracking-[-0.045em] ${code === 'ROAS' ? 'text-primary' : 'text-foreground'}`}>{value}</p></div>)}
         </div>
         <p className="mt-3 flex items-start gap-1.5 text-[11px] leading-5 text-muted-foreground"><Info size={14} className="mt-0.5 shrink-0"/> 지표는 입력한 수치의 산술 결과입니다. 광고 수익성 판단에는 상품 원가·운영비 등 추가 정보가 필요합니다.</p>
       </section>
@@ -535,7 +540,7 @@ function DetailedMetricCard({ metric, featured = false }: { metric: MetricDispla
   return (
     <article className={`metric-detail-card rounded-xl border bg-white p-5 transition-colors hover:border-primary/35 ${featured ? 'border-primary/30' : 'border-border'}`} data-testid={metric.testId}>
       <div className="flex items-start justify-between gap-2"><div><span className="text-[13px] font-bold text-foreground">{metric.title}</span><span className="display-font ml-1.5 text-[11px] font-bold text-primary">{metric.code}</span></div><span title={metric.description} aria-label={metric.description} className="rounded-full bg-muted p-1 text-muted-foreground"><CircleHelp size={13}/></span></div>
-      <div className={`display-font mt-5 text-[31px] font-bold leading-tight tracking-[-0.06em] ${featured ? 'text-primary' : 'text-foreground'}`}>{metric.value}</div>
+      <div title={metric.value} className={`display-font mt-5 min-w-0 break-all text-[clamp(1.4rem,2.3vw,1.94rem)] font-bold leading-tight tracking-[-0.06em] ${featured ? 'text-primary' : 'text-foreground'}`}>{metric.value}</div>
       <div className="mt-5 border-t border-border pt-3"><p className="text-[10px] font-bold text-muted-foreground">계산 공식</p><p className="mt-1.5 break-keep text-[11px] leading-5 text-foreground">{metric.formula}</p></div>
       <p className="mt-2 text-[11px] leading-5 text-muted-foreground">{metric.description}</p>
     </article>
@@ -657,10 +662,11 @@ function DashboardPage({ data }: { data: CampaignData | null }) {
         <div className="grid grid-cols-2 divide-y divide-border sm:grid-cols-5 sm:divide-y-0">
           {[
             ['광고비',formatWon(data.spend)],['노출수',formatNumber(data.impressions)],['클릭수',formatNumber(data.clicks)],['전환수',formatNumber(data.conversions)],['총 매출',formatWon(data.revenue)],
-          ].map(([label,value],i) => <div key={label} className={`px-5 py-5 ${i>0?'sm:border-l sm:border-border':''}`}><p className="text-[11px] text-muted-foreground">{label}</p><p className="display-font mt-2 text-[21px] font-bold tracking-[-0.045em]">{value}</p></div>)}
+          ].map(([label,value],i) => <div key={label} className={`px-5 py-5 ${i>0?'sm:border-l sm:border-border':''}`}><p className="text-[11px] text-muted-foreground">{label}</p><p title={value} className="display-font mt-2 min-w-0 break-all text-[clamp(1rem,1.9vw,1.3rem)] font-bold tracking-[-0.045em]">{value}</p></div>)}
         </div>
       </section>
       <div className="animate-rise-in-delay-2">
+        <p className="mt-3 text-xs text-muted-foreground">큰 수치는 억·조 단위로 줄여 표시합니다. CSV 다운로드에는 원본 계산값이 저장됩니다.</p>
         <MetricGroup title="효율성 지표" english="Efficiency" subtitle="광고의 도달·클릭 및 비용 구조를 살펴봅니다." icon={Gauge} metrics={efficiency}/>
         <MetricGroup title="전환 지표" english="Conversion" subtitle="클릭 이후의 목표 행동과 획득 비용을 확인합니다." icon={Target} metrics={conversion}/>
         <MetricGroup title="재무 지표" english="Financial" subtitle="광고비와 귀속 매출의 관계를 확인합니다. 순이익을 의미하지 않습니다." icon={Coins} metrics={financial}/>
@@ -708,7 +714,8 @@ function SimulationPage({
   }
 
   const budget = Number(simulationBudget);
-  const hasBudget = simulationBudget.trim() !== '' && Number.isFinite(budget) && budget >= 0;
+  const budgetError = simulationBudgetError(simulationBudget, data.spend);
+  const hasBudget = simulationBudget.trim() !== '' && budgetError === null;
   const canEstimate = hasBudget && data.spend > 0;
   const multiplier = canEstimate ? budget / data.spend : null;
   const budgetChangePercent = canEstimate ? ((budget - data.spend) / data.spend) * 100 : null;
@@ -746,14 +753,16 @@ function SimulationPage({
         <label className="relative block">
           <span className="sr-only">시뮬레이션 예산</span>
           <input
-            type="number"
-            min="0"
-            step="any"
+            type="text"
+            autoComplete="off"
+            maxLength={INPUT_TEXT_LIMIT}
             inputMode="decimal"
             value={simulationBudget}
-            onChange={(event) => setSimulationBudget(event.target.value)}
+            onChange={(event) => setSimulationBudget(event.target.value.slice(0, INPUT_TEXT_LIMIT))}
             data-testid="input-simulation-budget"
-            className="display-font h-14 w-full rounded-xl border border-input bg-background px-4 pr-14 text-2xl font-semibold tracking-[-0.04em] outline-none transition-colors placeholder:text-muted-foreground/35 focus:border-primary focus:ring-2 focus:ring-primary/15"
+            aria-invalid={Boolean(budgetError)}
+            aria-describedby={budgetError ? 'error-simulation-budget' : undefined}
+            className="display-font h-14 w-full min-w-0 rounded-xl border border-input bg-background px-4 pr-14 text-xl font-semibold tracking-[-0.04em] outline-none transition-colors placeholder:text-muted-foreground/35 focus:border-primary focus:ring-2 focus:ring-primary/15"
             placeholder="예: 1000000"
           />
           <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-xs font-semibold text-muted-foreground">원</span>
@@ -761,11 +770,12 @@ function SimulationPage({
         <p className="mt-3 text-xs font-semibold text-primary" data-testid="simulation-budget-change">
           현재 예산 대비 {canEstimate ? formatSignedPercent(budgetChangePercent, 0) : '—'}
         </p>
-        {simulationBudget !== '' && !hasBudget && (
-          <p role="alert" className="mt-2 flex items-center gap-1 text-xs font-medium text-destructive" data-testid="error-simulation-budget">
-            <CircleAlert size={13} /> 0 이상의 숫자를 입력하세요.
+        {budgetError && (
+          <p id="error-simulation-budget" role="alert" className="mt-2 flex items-start gap-1 text-xs font-medium text-destructive" data-testid="error-simulation-budget">
+            <CircleAlert size={13} className="mt-0.5 shrink-0" /> {budgetError}
           </p>
         )}
+        <p className="mt-2 text-[11px] leading-5 text-muted-foreground">입력 한도: {formatFullMoney(MAX_CAMPAIGN_VALUE)} · 현재 광고비의 {MAX_SIMULATION_MULTIPLIER}배 이내</p>
         {hasBudget && data.spend === 0 && (
           <p className="mt-3 text-xs leading-5 text-muted-foreground" data-testid="status-simulation-unavailable">
             현재 광고비가 0원이어서 예산 대비 효율을 계산할 수 없습니다. 광고비가 기록된 캠페인으로 다시 분석하세요.
@@ -780,7 +790,7 @@ function SimulationPage({
               <span>{result.label}</span>
               <span className={`h-1.5 w-1.5 rounded-full ${index === 2 ? 'bg-secondary' : 'bg-accent'}`} />
             </div>
-            <div className={`display-font text-2xl font-bold tracking-[-0.07em] ${index === 2 ? 'text-secondary' : 'text-foreground'}`}>{canEstimate ? result.value : '—'}</div>
+            <div className={`display-font min-w-0 break-all text-[clamp(1.12rem,2.4vw,1.5rem)] font-bold tracking-[-0.05em] ${index === 2 ? 'text-secondary' : 'text-foreground'}`}>{canEstimate ? result.value : '—'}</div>
             <div className={`mt-2 text-[11px] ${index === 2 ? 'text-primary-foreground/70' : 'text-muted-foreground'}`}>{result.note}</div>
           </div>
         ))}
@@ -822,7 +832,7 @@ function readDecisionSettings(data: CampaignData | null): StoredDecisionSettings
   const fingerprint = data ? campaignFingerprint(data) : '';
   const currentRoas = data && data.spend > 0 ? data.revenue / data.spend * 100 : 0;
   // This is a user-editable starting *example*, never an industry benchmark.
-  const suggestedRoas = currentRoas > 0 ? Math.max(10, Math.ceil(currentRoas * 1.2 / 10) * 10) : 200;
+  const suggestedRoas = currentRoas > 0 ? Math.min(100000, Math.max(10, Math.ceil(currentRoas * 1.2 / 10) * 10)) : 200;
   const defaults: StoredDecisionSettings = { fingerprint, targetRoas: String(suggestedRoas), marginPercent: '', lever: 'conversion', channel: 'other', conversionEvent: 'purchase' };
   if (typeof window === 'undefined') return defaults;
   try {
@@ -854,9 +864,11 @@ function DiagnosisPage({ data }: { data: CampaignData | null }) {
 
   const current = calculateExtendedMetrics(data);
   const goalRaw = Number(settings.targetRoas);
-  const validGoal = settings.targetRoas.trim() !== '' && Number.isFinite(goalRaw) && goalRaw > 0 && goalRaw <= 100000;
+  const goalError = percentInputError(settings.targetRoas, 0.01, 100000);
+  const validGoal = goalError === null;
   const marginRaw = Number(settings.marginPercent);
-  const validMargin = settings.marginPercent.trim() === '' || (Number.isFinite(marginRaw) && marginRaw >= 0 && marginRaw <= 100);
+  const marginError = percentInputError(settings.marginPercent, 0, 100, true);
+  const validMargin = marginError === null;
   const margin = settings.marginPercent.trim() !== '' && validMargin ? marginRaw : null;
   const analysis = analyzeGoal(data, validGoal ? goalRaw : Number.NaN, margin);
   const goalMet = analysis.status === 'met';
@@ -941,20 +953,20 @@ function DiagnosisPage({ data }: { data: CampaignData | null }) {
           <div>
             <label htmlFor="target-roas" className="mb-2 block text-xs font-bold text-muted-foreground">목표 ROAS (%)</label>
             <div className="relative">
-              <input id="target-roas" type="number" min="1" max="100000" step="any" inputMode="decimal" data-testid="input-target-roas"
-                value={settings.targetRoas} onChange={(event) => setSettings(prev => ({...prev, targetRoas: event.target.value}))}
+              <input id="target-roas" type="text" maxLength={INPUT_TEXT_LIMIT} inputMode="decimal" data-testid="input-target-roas"
+                value={settings.targetRoas} onChange={(event) => setSettings(prev => ({...prev, targetRoas: event.target.value.slice(0, INPUT_TEXT_LIMIT)}))}
                 className="display-font h-12 w-full rounded-xl border border-input bg-background px-4 pr-12 text-xl font-bold outline-none focus:border-primary focus:ring-2 focus:ring-primary/15" />
               <span className="pointer-events-none absolute right-4 top-3 text-sm text-muted-foreground">%</span>
             </div>
             <div className="mt-3 flex flex-wrap gap-2">
               {[10,20,30].map(gain => {
                 const baseline = current.roas;
-                const proposed = baseline !== null && baseline > 0 ? Math.ceil(baseline * (1 + gain/100) / 10) * 10 : null;
+                const proposed = baseline !== null && baseline > 0 ? Math.min(100000, Math.ceil(baseline * (1 + gain/100) / 10) * 10) : null;
                 return <button type="button" key={gain} disabled={proposed===null} onClick={() => setSettings(prev => ({...prev, targetRoas: String(proposed)}))}
                   className="rounded-lg border border-border bg-white px-3 py-1.5 text-[11px] font-bold text-muted-foreground hover:border-primary/30 hover:text-primary disabled:opacity-40">현재 대비 +{gain}%</button>;
               })}
             </div>
-            {!validGoal && <p className="mt-2 text-xs font-semibold text-destructive" role="alert">목표 ROAS를 0보다 큰 숫자로 입력해 주세요.</p>}
+            {goalError && <p className="mt-2 text-xs font-semibold text-destructive" role="alert">{goalError}</p>}
             <p className="mt-2 text-[11px] text-muted-foreground">처음 제시된 목표는 현재 ROAS의 약 1.2배인 예시값이며 언제든 바꿀 수 있어요.</p>
           </div>
           <div className="rounded-xl bg-[#f4f8ff] p-4">
@@ -987,11 +999,11 @@ function DiagnosisPage({ data }: { data: CampaignData | null }) {
       <section className={`mt-4 overflow-hidden rounded-2xl p-5 text-white sm:p-7 animate-rise-in-delay-1 ${goalMet ? 'bg-[#14685f]' : 'bg-primary'}`} data-testid="section-overall-diagnosis">
         <div className="mb-4 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.12em] text-white/70"><Compass size={15}/> decision summary</div>
         <p className="text-sm font-semibold text-white/80">{analysis.status === 'gap' ? '현재 목표까지 남은 거리' : analysis.status === 'met' ? '목표 달성 상태' : '비교에 필요한 데이터 확인'}</p>
-        <h2 className="mt-2 max-w-3xl text-[clamp(1.25rem,2.6vw,1.9rem)] font-bold leading-relaxed tracking-tight" data-testid="text-overall-diagnosis">{analysis.status === 'gap' ? <>목표 {formatPercent(goalRaw, 0)}까지 <span className="text-[#d5f8ff]">매출 {formatWon(analysis.extraRevenue)}</span>이 더 필요해요.</> : decisionSummary(analysis)}</h2>
+        <h2 className="mt-2 max-w-3xl break-words text-[clamp(1.25rem,2.6vw,1.9rem)] font-bold leading-relaxed tracking-tight" data-testid="text-overall-diagnosis">{analysis.status === 'gap' ? <>목표 {formatPercent(goalRaw, 0)}까지 <span className="text-[#d5f8ff]">매출 {formatWon(analysis.extraRevenue)}</span>이 더 필요해요.</> : decisionSummary(analysis)}</h2>
         <div className="mt-5 grid gap-3 border-t border-white/20 pt-4 text-sm sm:grid-cols-3">
-          <div><p className="text-xs text-white/65">현재 매출</p><p className="display-font mt-1 font-bold">{formatWon(data.revenue)}</p></div>
-          <div><p className="text-xs text-white/65">목표에 필요한 매출</p><p className="display-font mt-1 font-bold" data-testid="value-required-revenue">{formatWon(analysis.revenueRequired)}</p></div>
-          <div><p className="text-xs text-white/65">추가 필요 매출</p><p className="display-font mt-1 font-bold" data-testid="value-extra-revenue">{formatWon(analysis.extraRevenue)}</p></div>
+          <div><p className="text-xs text-white/65">현재 매출</p><p title={formatFullMoney(data.revenue)} className="display-font mt-1 break-all font-bold">{formatWon(data.revenue)}</p></div>
+          <div><p className="text-xs text-white/65">목표에 필요한 매출</p><p className="display-font mt-1 break-all font-bold" data-testid="value-required-revenue">{formatWon(analysis.revenueRequired)}</p></div>
+          <div><p className="text-xs text-white/65">추가 필요 매출</p><p className="display-font mt-1 break-all font-bold" data-testid="value-extra-revenue">{formatWon(analysis.extraRevenue)}</p></div>
         </div>
       </section>
 
@@ -1046,10 +1058,10 @@ function DiagnosisPage({ data }: { data: CampaignData | null }) {
         <summary className="cursor-pointer text-sm font-bold">선택 분석 · 마진율로 광고 손익분기점 확인 <span className="ml-2 text-xs font-normal text-muted-foreground">(원하면 펼치기)</span></summary>
         <div className="mt-4 grid gap-4 md:grid-cols-[1fr_1.3fr]">
           <div><label htmlFor="margin-percent" className="mb-2 block text-xs font-bold text-muted-foreground">광고비를 제외한 매출 기여마진율 (%)</label>
-            <input id="margin-percent" type="number" min="0" max="100" step="any" inputMode="decimal" data-testid="input-margin-percent"
-              value={settings.marginPercent} onChange={(event) => setSettings(prev => ({...prev, marginPercent:event.target.value}))}
+            <input id="margin-percent" type="text" maxLength={INPUT_TEXT_LIMIT} inputMode="decimal" data-testid="input-margin-percent"
+              value={settings.marginPercent} onChange={(event) => setSettings(prev => ({...prev, marginPercent:event.target.value.slice(0, INPUT_TEXT_LIMIT)}))}
               placeholder="예: 30" className="h-11 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus:border-primary" />
-            {!validMargin && <p role="alert" className="mt-2 text-xs text-destructive">0~100 사이의 마진율을 입력해 주세요.</p>}
+            {marginError && <p role="alert" className="mt-2 text-xs text-destructive">{marginError}</p>}
             <p className="mt-2 text-[11px] leading-5 text-muted-foreground">상품 원가·변동비 등을 빼고 광고비를 차감하기 전의 비율을 입력해요.</p>
           </div>
           <div className="grid grid-cols-2 gap-3">
