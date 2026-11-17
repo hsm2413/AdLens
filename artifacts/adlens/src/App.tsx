@@ -2,7 +2,7 @@ import { type FormEvent, type ReactNode, useEffect, useMemo, useState } from 're
 import { ErrorBoundary } from '@/components/error-boundary';
 import NotFound from '@/pages/not-found';
 import { analyzeGoal, buildExperimentIdea, decisionSummary, type MediaChannel, type ConversionEvent } from '@/lib/decision-engine';
-import { MAX_CAMPAIGN_VALUE, MAX_SIMULATION_MULTIPLIER, INPUT_TEXT_LIMIT, numericInputError, simulationBudgetError, percentInputError, isValidNumericInput, isSafeCampaignNumber, formatSafeCount, formatSafeMoney, formatSafePercent, formatFullMoney, formatFullCount, type CampaignNumberKind } from '@/lib/numeric-safety';
+import { MAX_CAMPAIGN_VALUE, MAX_SIMULATION_MULTIPLIER, MAX_INPUT_DIGITS, limitNumericDigits, numericInputError, simulationBudgetError, percentInputError, isValidNumericInput, isSafeCampaignNumber, formatSafeCount, formatSafeMoney, formatSafePercent, formatFullMoney, formatFullCount, type CampaignNumberKind } from '@/lib/numeric-safety';
 import {
   ArrowLeft,
   ArrowRight,
@@ -432,7 +432,7 @@ function InputPage({ draft, setDraft, setCampaign }: {
   const updateField = (field: keyof CampaignDraft, rawValue: string) => {
     // Keep an invalid value visible for correction rather than silently
     // accepting, rounding, or converting it to scientific notation.
-    const value = rawValue.slice(0, INPUT_TEXT_LIMIT);
+    const value = limitNumericDigits(rawValue);
     setDraft({ ...draft, [field]: value });
     const inputError = numericInputError(value, fieldNumberKind(field));
     setErrors(current => {
@@ -494,7 +494,7 @@ function InputPage({ draft, setDraft, setCampaign }: {
                 <label key={field} className="block" data-testid={`field-${field}`}>
                   <span className="mb-2 flex items-center gap-1.5 text-[13px] font-bold text-foreground">{copy.label}<span className="text-[10px] font-semibold text-primary">*</span></span>
                   <span className="relative block">
-                    <input type="text" autoComplete="off" maxLength={INPUT_TEXT_LIMIT}
+                    <input type="text" autoComplete="off" maxLength={MAX_INPUT_DIGITS + (field === 'spend' || field === 'revenue' ? 1 : 0)}
                       inputMode={field === 'spend' || field === 'revenue' ? 'decimal' : 'numeric'}
                       value={draft[field]} onChange={event => updateField(field, event.target.value)}
                       onKeyDown={event => { if (event.key === 'Enter') event.preventDefault(); }}
@@ -755,10 +755,10 @@ function SimulationPage({
           <input
             type="text"
             autoComplete="off"
-            maxLength={INPUT_TEXT_LIMIT}
+            maxLength={MAX_INPUT_DIGITS + 1}
             inputMode="decimal"
             value={simulationBudget}
-            onChange={(event) => setSimulationBudget(event.target.value.slice(0, INPUT_TEXT_LIMIT))}
+            onChange={(event) => setSimulationBudget(limitNumericDigits(event.target.value))}
             data-testid="input-simulation-budget"
             aria-invalid={Boolean(budgetError)}
             aria-describedby={budgetError ? 'error-simulation-budget' : undefined}
@@ -953,8 +953,8 @@ function DiagnosisPage({ data }: { data: CampaignData | null }) {
           <div>
             <label htmlFor="target-roas" className="mb-2 block text-xs font-bold text-muted-foreground">목표 ROAS (%)</label>
             <div className="relative">
-              <input id="target-roas" type="text" maxLength={INPUT_TEXT_LIMIT} inputMode="decimal" data-testid="input-target-roas"
-                value={settings.targetRoas} onChange={(event) => setSettings(prev => ({...prev, targetRoas: event.target.value.slice(0, INPUT_TEXT_LIMIT)}))}
+              <input id="target-roas" type="text" maxLength={MAX_INPUT_DIGITS + 1} inputMode="decimal" data-testid="input-target-roas"
+                value={settings.targetRoas} onChange={(event) => setSettings(prev => ({...prev, targetRoas: limitNumericDigits(event.target.value)}))}
                 className="display-font h-12 w-full rounded-xl border border-input bg-background px-4 pr-12 text-xl font-bold outline-none focus:border-primary focus:ring-2 focus:ring-primary/15" />
               <span className="pointer-events-none absolute right-4 top-3 text-sm text-muted-foreground">%</span>
             </div>
@@ -1058,8 +1058,8 @@ function DiagnosisPage({ data }: { data: CampaignData | null }) {
         <summary className="cursor-pointer text-sm font-bold">선택 분석 · 마진율로 광고 손익분기점 확인 <span className="ml-2 text-xs font-normal text-muted-foreground">(원하면 펼치기)</span></summary>
         <div className="mt-4 grid gap-4 md:grid-cols-[1fr_1.3fr]">
           <div><label htmlFor="margin-percent" className="mb-2 block text-xs font-bold text-muted-foreground">광고비를 제외한 매출 기여마진율 (%)</label>
-            <input id="margin-percent" type="text" maxLength={INPUT_TEXT_LIMIT} inputMode="decimal" data-testid="input-margin-percent"
-              value={settings.marginPercent} onChange={(event) => setSettings(prev => ({...prev, marginPercent:event.target.value.slice(0, INPUT_TEXT_LIMIT)}))}
+            <input id="margin-percent" type="text" maxLength={MAX_INPUT_DIGITS + 1} inputMode="decimal" data-testid="input-margin-percent"
+              value={settings.marginPercent} onChange={(event) => setSettings(prev => ({...prev, marginPercent:limitNumericDigits(event.target.value)}))}
               placeholder="예: 30" className="h-11 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus:border-primary" />
             {marginError && <p role="alert" className="mt-2 text-xs text-destructive">{marginError}</p>}
             <p className="mt-2 text-[11px] leading-5 text-muted-foreground">상품 원가·변동비 등을 빼고 광고비를 차감하기 전의 비율을 입력해요.</p>

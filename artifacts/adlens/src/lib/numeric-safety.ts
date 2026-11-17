@@ -6,12 +6,32 @@
 export const MAX_CAMPAIGN_VALUE = 999_999_999_999;
 export const MAX_SIMULATION_MULTIPLIER = 100;
 export const INPUT_TEXT_LIMIT = 24;
+/** Maximum number of numeral characters a user can type or paste. */
+export const MAX_INPUT_DIGITS = 12;
+
+/**
+ * Limit the count of digits without consuming a digit for the optional decimal
+ * point. This works for typing, pasting, and mobile keyboards alike.
+ */
+export function limitNumericDigits(raw: string, maxDigits = MAX_INPUT_DIGITS): string {
+  let digits = 0;
+  let result = '';
+  for (const char of raw) {
+    if (char >= '0' && char <= '9') {
+      if (digits >= maxDigits) continue;
+      digits++;
+    }
+    result += char;
+  }
+  return result;
+}
+
 
 export type CampaignNumberKind = 'money' | 'count';
 
 export function numericInputError(value: string, kind: CampaignNumberKind): string | null {
   if (value.trim() === '') return null;
-  if (value.length > INPUT_TEXT_LIMIT) return '입력할 수 있는 숫자의 길이를 초과했습니다.';
+  if (value.length > INPUT_TEXT_LIMIT || (value.match(/\d/g)?.length ?? 0) > MAX_INPUT_DIGITS) return '숫자는 최대 12자리까지 입력할 수 있습니다.';
   if (kind === 'count' && !/^\d+$/.test(value)) return '0 이상의 정수만 입력해 주세요.';
   if (kind === 'money' && !/^\d+(?:\.\d{0,2})?$/.test(value)) {
     return '0 이상의 숫자를 입력해 주세요. 원 단위 소수는 2자리까지 가능합니다.';
@@ -24,7 +44,7 @@ export function numericInputError(value: string, kind: CampaignNumberKind): stri
 
 export function percentInputError(value: string, min: number, max: number, optional = false): string | null {
   if (value.trim() === '') return optional ? null : '값을 입력해 주세요.';
-  if (value.length > INPUT_TEXT_LIMIT) return '입력할 수 있는 숫자의 길이를 초과했습니다.';
+  if (value.length > INPUT_TEXT_LIMIT || (value.match(/\d/g)?.length ?? 0) > MAX_INPUT_DIGITS) return '숫자는 최대 12자리까지 입력할 수 있습니다.';
   if (!/^\d+(?:\.\d{0,2})?$/.test(value)) return '숫자로 입력해 주세요. 소수는 2자리까지 가능합니다.';
   const numeric = Number(value);
   if (!Number.isFinite(numeric) || numeric < min || numeric > max) {
