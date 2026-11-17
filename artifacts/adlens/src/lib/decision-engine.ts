@@ -103,7 +103,7 @@ export function decisionSummary(analysis: DecisionAnalysis): string {
   return '목표에 도달하려면 전환율을 높이거나 클릭당 비용을 낮추는 경로를 검토할 수 있어요.';
 }
 
-export type MediaChannel = 'meta' | 'search' | 'display' | 'other';
+export type MediaChannel = 'google' | 'naver' | 'meta' | 'tiktok' | 'kakao' | 'search' | 'display' | 'other';
 export type ConversionEvent = 'purchase' | 'lead' | 'other';
 export type ExperimentLever = 'conversion' | 'cpc';
 export type ExperimentPlan = {
@@ -118,8 +118,29 @@ export type ExperimentPlan = {
 export function buildExperimentIdea(channel: MediaChannel, conversionEvent: ConversionEvent, lever: ExperimentLever): ExperimentPlan {
   const action = conversionEvent === 'purchase' ? '구매 CTA' : conversionEvent === 'lead' ? '문의·상담 CTA' : '전환 CTA';
   if (lever === 'conversion') {
-    if (channel === 'search') return {
-      name: '검색 의도 → 랜딩 일치도 실험',
+    if (channel === 'google') return {
+      name: 'Google 광고-랜딩페이지 메시지 일치 테스트',
+      hypothesis: `Google 광고의 주요 메시지와 랜딩 첫 화면의 ${action}를 맞추면 CVR에 차이가 생기는지 확인합니다.`,
+      a: '현재 Google 광고 연결 랜딩 유지',
+      b: `광고의 주요 혜택을 랜딩 첫 문구와 ${action}에 반영`,
+      evidence: '광고 유형·소재별 성과를 확인하기 전까지 개선 효과는 가설입니다.',
+    };
+    if (channel === 'tiktok') return {
+      name: 'TikTok 영상 메시지 → 랜딩 연결 테스트',
+      hypothesis: `영상 첫 장면의 핵심 메시지를 랜딩 첫 화면과 ${action}에 연결하면 CVR이 달라지는지 확인합니다.`,
+      a: '기존 TikTok 영상·랜딩 연결 유지',
+      b: `영상의 첫 메시지를 랜딩 헤드라인과 ${action}에 일치시키기`,
+      evidence: '영상별 시청·클릭·전환 데이터를 추가로 확인해야 합니다.',
+    };
+    if (channel === 'kakao') return {
+      name: '카카오 광고-랜딩페이지 메시지 일치 테스트',
+      hypothesis: `카카오 광고의 혜택 문구를 랜딩 첫 화면의 ${action}에 반영하면 CVR이 달라지는지 확인합니다.`,
+      a: '기존 카카오 광고 랜딩 유지',
+      b: `광고의 대표 혜택을 랜딩 첫 문구와 ${action}에 반영`,
+      evidence: '광고 유형·지면별 성과를 확인하기 전에는 원인을 특정할 수 없습니다.',
+    };
+    if (channel === 'search' || channel === 'naver') return {
+      name: '네이버 검색 의도 → 랜딩 일치도 테스트',
       hypothesis: `검색어의 핵심 의도와 랜딩 첫 화면의 ${action}를 맞추면 CVR이 달라지는지 확인합니다.`,
       a: '현재 검색광고 연결 랜딩 유지',
       b: `광고그룹의 대표 검색 의도를 랜딩 첫 문구와 ${action}에 반영`,
@@ -133,22 +154,43 @@ export function buildExperimentIdea(channel: MediaChannel, conversionEvent: Conv
       evidence: '소재별·랜딩별 수치를 보유하지 않아 실험 효과는 가설입니다.',
     };
     if (channel === 'display') return {
-      name: '배너 제안 → 랜딩 메시지 일치 실험',
+      name: '배너 제안 → 광고-랜딩페이지 메시지 일치 테스트',
       hypothesis: `디스플레이 배너의 혜택 표현을 랜딩 첫 화면과 ${action}에 재사용하면 CVR에 차이가 나는지 검증합니다.`,
       a: '현재 배너 연결 랜딩 유지',
       b: `배너의 핵심 가치 제안을 랜딩 헤드라인과 ${action}에 반영`,
       evidence: '지면별·랜딩별 전환 데이터가 없으므로 원인을 특정하지 않습니다.',
     };
     return {
-      name: '랜딩 메시지 일치 실험',
+      name: '광고-랜딩페이지 메시지 일치 테스트',
       hypothesis: `광고에서 강조한 혜택을 랜딩 첫 화면의 ${action}에도 연결하면 CVR에 변화가 있는지 확인합니다.`,
       a: '현재 랜딩 첫 화면 그대로 유지',
       b: `광고 소재의 핵심 혜택·${action}를 랜딩 첫 화면에 동일하게 배치`,
       evidence: '랜딩페이지 데이터가 없어 개선 가능성은 아직 가설입니다.',
     };
   }
-  if (channel === 'search') return {
-    name: '검색광고 광고문구 실험',
+  if (channel === 'google') return {
+    name: 'Google 광고 메시지 비교 테스트',
+    hypothesis: '광고 유형과 타겟 조건을 동일하게 유지하고 주요 광고 메시지 하나를 바꾸면 CPC에 차이가 생기는지 확인합니다.',
+    a: '기존 Google 광고 소재·타겟 조건 유지',
+    b: '같은 타겟 조건에서 주요 광고 메시지 하나 변경',
+    evidence: '광고 유형·소재별 세부 데이터 없이 CPC 원인을 단정할 수 없습니다.',
+  };
+  if (channel === 'tiktok') return {
+    name: 'TikTok 영상 후킹 메시지 테스트',
+    hypothesis: '타겟·예산·랜딩을 유지하고 영상 첫 장면만 바꾸면 CPC에 차이가 생기는지 확인합니다.',
+    a: '기존 TikTok 영상과 타겟 조건 유지',
+    b: '영상 첫 3초의 후킹 메시지 한 가지 변경',
+    evidence: '동일 조건의 영상별 성과를 비교해야 합니다.',
+  };
+  if (channel === 'kakao') return {
+    name: '카카오 광고 소재 문구 테스트',
+    hypothesis: '광고 유형·지면·타겟 조건을 동일하게 유지한 채 소재 문구 하나만 바꾸면 CPC가 달라지는지 확인합니다.',
+    a: '기존 카카오 광고 소재와 지면·타겟 조건 유지',
+    b: '소재 혜택 문구 한 가지 변경',
+    evidence: '소재·지면별 세부 데이터를 확인하기 전에는 원인을 특정하지 않습니다.',
+  };
+  if (channel === 'search' || channel === 'naver') return {
+    name: '네이버 검색광고 광고문구 테스트',
     hypothesis: '같은 키워드·입찰 조건에서 광고 문구의 가치 제안 하나를 바꾸면 CPC와 클릭 품질에 변화가 있는지 확인합니다.',
     a: '기존 검색 키워드·광고문구·입찰 조건 유지',
     b: '같은 키워드·입찰 조건에서 광고 제목의 혜택 표현 한 가지 변경',
