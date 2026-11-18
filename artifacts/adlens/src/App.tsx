@@ -1,3 +1,5 @@
+import { calculateMetrics, calculateExtendedMetrics } from './lib/metrics';
+import { CampaignWorkspace } from './components/campaign-workspace';
 import { type FormEvent, type ReactNode, useEffect, useMemo, useState } from 'react';
 import { ErrorBoundary } from '@/components/error-boundary';
 import NotFound from '@/pages/not-found';
@@ -221,31 +223,6 @@ function formatPercent(value: MetricValue, digits: number) {
 
 function formatSignedPercent(value: MetricValue, digits: number) {
   return formatSafePercent(value, digits, true);
-}
-
-function calculateMetrics(data: CampaignData) {
-  return {
-    ctr: data.impressions > 0 ? (data.clicks / data.impressions) * 100 : null,
-    cpc: data.clicks > 0 ? data.spend / data.clicks : null,
-    cvr: data.clicks > 0 ? (data.conversions / data.clicks) * 100 : null,
-    cpa: data.conversions > 0 ? data.spend / data.conversions : null,
-    roas: data.spend > 0 ? (data.revenue / data.spend) * 100 : null,
-  };
-}
-
-
-
-// Secondary indicators use the same input values and do not infer profitability.
-function calculateExtendedMetrics(data: CampaignData) {
-  return {
-    ...calculateMetrics(data),
-    cpm: data.impressions > 0 ? data.spend / data.impressions * 1000 : null,
-    rpc: data.clicks > 0 ? data.revenue / data.clicks : null,
-    rpm: data.impressions > 0 ? data.revenue / data.impressions * 1000 : null,
-    aov: data.conversions > 0 ? data.revenue / data.conversions : null,
-    acos: data.revenue > 0 ? data.spend / data.revenue * 100 : null,
-    afterAdSpend: data.revenue - data.spend,
-  };
 }
 
 function downloadCampaignCsv(data: CampaignData) {
@@ -1111,7 +1088,7 @@ function Router({
   setSimulationBudget: (next: string) => void;
 }) {
   return (
-    <Shell>
+    <Shell><CampaignWorkspace draft={draft} campaign={campaign} setDraft={setDraft} setCampaign={setCampaign} setSimulationBudget={setSimulationBudget} />
       <Switch>
         <Route path="/" component={HomePage} />
         <Route path="/input">
@@ -1133,7 +1110,7 @@ function Router({
         <Route path="/simulation">
           <SimulationPage data={campaign} simulationBudget={simulationBudget} setSimulationBudget={setSimulationBudget} />
         </Route>
-        <Route component={NotFound} />
+        <Route path="/campaigns">{null}</Route><Route path="/compare">{null}</Route><Route component={NotFound} />
       </Switch>
     </Shell>
   );
@@ -1153,12 +1130,14 @@ function App() {
   const [simulationBudget, setSimulationBudget] = useState('');
 
   useEffect(() => {
+    // Do not overwrite legacy storage on mount, including unreadable data.
+    if (draft === initialState.draft && campaign === initialState.campaign) return;
     try {
       window.localStorage.setItem(campaignStorageKey, JSON.stringify({ draft, campaign }));
     } catch {
       // Keep the current in-memory flow working if storage is unavailable.
     }
-  }, [draft, campaign]);
+  }, [draft, campaign, initialState]);
 
   return (
     <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
