@@ -2,5 +2,10 @@
   "name": "workspace",
   "version": "0.0.0",
   "private": true,
+  "scripts": {
+    "test": "node tests/run.cjs",
+    "typecheck": "pnpm --filter @workspace/adlens typecheck",
+    "build": "pnpm --filter @workspace/adlens build"
+  },
   "packageManager": "pnpm@10.26.1"
 }

@@ -9,6 +9,13 @@ export const INPUT_TEXT_LIMIT = 24;
 /** Maximum number of numeral characters a user can type or paste. */
 export const MAX_INPUT_DIGITS = 12;
 
+/** Display-only grouping preserves decimals, trailing dots and empty drafts. */
+export function formatNumericInput(raw: string): string {
+  if (!/^\d*(?:\.\d*)?$/.test(raw)) return raw;
+  const [whole, fraction] = raw.split('.');
+  return whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (fraction === undefined ? '' : `.${fraction}`);
+}
+
 /**
  * Limit the count of digits without consuming a digit for the optional decimal
  * point. This works for typing, pasting, and mobile keyboards alike.

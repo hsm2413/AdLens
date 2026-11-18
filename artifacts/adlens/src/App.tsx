@@ -1,3 +1,6 @@
+import { calculateMetrics, calculateExtendedMetrics } from './lib/metrics';
+import { CampaignWorkspace } from './components/campaign-workspace';
+import { formatNumericInput } from './lib/numeric-safety';
 import { type FormEvent, type ReactNode, useEffect, useMemo, useState } from 'react';
 import { ErrorBoundary } from '@/components/error-boundary';
 import NotFound from '@/pages/not-found';
@@ -211,6 +214,20 @@ function formatNumber(value: number) {
   return formatSafeCount(value);
 }
 
+function readGroupedInput(input: HTMLInputElement): string {
+  const raw = input.value;
+  const beforeCaret = raw.slice(0, input.selectionStart ?? raw.length).replace(/,/g, '').length;
+  const value = limitNumericDigits(raw.replace(/,/g, ''));
+  const formatted = formatNumericInput(value);
+  let caret = 0, characters = 0;
+  while (caret < formatted.length && characters < Math.min(beforeCaret, value.length)) {
+    if (formatted[caret] !== ',') characters++;
+    caret++;
+  }
+  requestAnimationFrame(() => { if (document.activeElement === input) input.setSelectionRange(caret, caret); });
+  return value;
+}
+
 function formatWon(value: MetricValue) {
   return formatSafeMoney(value);
 }
@@ -221,31 +238,6 @@ function formatPercent(value: MetricValue, digits: number) {
 
 function formatSignedPercent(value: MetricValue, digits: number) {
   return formatSafePercent(value, digits, true);
-}
-
-function calculateMetrics(data: CampaignData) {
-  return {
-    ctr: data.impressions > 0 ? (data.clicks / data.impressions) * 100 : null,
-    cpc: data.clicks > 0 ? data.spend / data.clicks : null,
-    cvr: data.clicks > 0 ? (data.conversions / data.clicks) * 100 : null,
-    cpa: data.conversions > 0 ? data.spend / data.conversions : null,
-    roas: data.spend > 0 ? (data.revenue / data.spend) * 100 : null,
-  };
-}
-
-
-
-// Secondary indicators use the same input values and do not infer profitability.
-function calculateExtendedMetrics(data: CampaignData) {
-  return {
-    ...calculateMetrics(data),
-    cpm: data.impressions > 0 ? data.spend / data.impressions * 1000 : null,
-    rpc: data.clicks > 0 ? data.revenue / data.clicks : null,
-    rpm: data.impressions > 0 ? data.revenue / data.impressions * 1000 : null,
-    aov: data.conversions > 0 ? data.revenue / data.conversions : null,
-    acos: data.revenue > 0 ? data.spend / data.revenue * 100 : null,
-    afterAdSpend: data.revenue - data.spend,
-  };
 }
 
 function downloadCampaignCsv(data: CampaignData) {
@@ -291,6 +283,8 @@ function Shell({ children }: { children: ReactNode }) {
     { path: '/dashboard', label: '성과 분석', num: '02' },
     { path: '/diagnosis', label: '성과 진단', num: '03' },
     { path: '/simulation', label: '광고 예산 계산기', num: '04' },
+    { path: '/campaigns', label: '캠페인 관리', num: '05' },
+    { path: '/compare', label: '캠페인 비교', num: '06' },
   ];
   return (
     <div className="app-grid min-h-[100dvh] bg-background">
@@ -301,22 +295,14 @@ function Shell({ children }: { children: ReactNode }) {
             <span className="display-font text-[21px] font-bold tracking-[-0.065em] text-foreground">AdLens<span className="text-primary">.</span></span>
             <span className="ml-2 hidden rounded-md bg-muted px-2 py-1 text-[10px] font-bold tracking-wide text-muted-foreground lg:inline">MARKETING LAB</span>
           </Link>
-          <nav aria-label="주요 메뉴" className="hidden items-center gap-1 md:flex">
-            {steps.map((step) => (
-              <Link key={step.path} href={step.path} data-testid={`link-nav-${step.path.slice(1)}`}
-                className={`whitespace-nowrap rounded-lg px-3.5 py-2 text-[13px] font-semibold no-underline transition-colors ${location === step.path ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-muted hover:text-foreground'}`}>
-                {step.label}
-              </Link>
-            ))}
-          </nav>
           <Link href="/input" className="hidden items-center gap-2 rounded-lg border border-primary/20 px-3 py-2 text-xs font-bold text-primary no-underline transition-colors hover:bg-primary/5 sm:flex">
             <Calculator size={15} /> 계산기 열기 <ArrowRight size={14}/>
           </Link>
         </div>
-        <nav aria-label="모바일 주요 메뉴" className="scrollbar-hide mx-auto flex max-w-7xl gap-1 overflow-x-auto border-t border-border/70 px-4 py-1.5 md:hidden">
+        <nav aria-label="주요 메뉴" className="mx-auto grid max-w-7xl grid-cols-2 gap-1 border-t border-border/70 px-4 py-1.5 sm:grid-cols-3 lg:flex lg:flex-wrap lg:px-8">
           {steps.map((step) => (
-            <Link key={step.path} href={step.path} data-testid={`link-mobile-${step.path.slice(1)}`}
-              className={`whitespace-nowrap rounded-md px-3 py-2 text-[12px] font-semibold no-underline ${location === step.path ? 'bg-primary/10 text-primary' : 'text-muted-foreground'}`}>
+            <Link key={step.path} href={step.path} data-testid={`link-nav-${step.path.slice(1)}`} aria-current={location === step.path ? 'page' : undefined}
+              className={`flex min-h-11 min-w-0 items-center rounded-lg px-3 py-2 text-[12px] font-semibold no-underline transition-colors hover:bg-primary/5 lg:text-[13px] ${location === step.path ? 'bg-primary/10 text-primary' : 'text-muted-foreground'}`}>
               {step.num} {step.label}
             </Link>
           ))}
@@ -429,11 +415,21 @@ function InputPage({ draft, setDraft, setCampaign }: {
     && Number(draft.clicks) <= Number(draft.impressions)
     && Number(draft.conversions) <= Number(draft.clicks);
   const preview = isPreviewReady ? calculateExtendedMetrics(parseDraft(draft)) : null;
-  const updateField = (field: keyof CampaignDraft, rawValue: string) => {
+  const updateField = (field: keyof CampaignDraft, input: HTMLInputElement) => {
     // Keep an invalid value visible for correction rather than silently
     // accepting, rounding, or converting it to scientific notation.
-    const value = limitNumericDigits(rawValue);
+    const rawValue = input.value;
+    const beforeCaret = rawValue.slice(0, input.selectionStart ?? rawValue.length).replace(/,/g, '').length;
+    const value = limitNumericDigits(rawValue.replace(/,/g, ''));
+    const formatted = formatNumericInput(value);
+    let caret = 0, characters = 0;
+    while (caret < formatted.length && characters < Math.min(beforeCaret, value.length)) {
+      if (formatted[caret] !== ',') characters++;
+      caret++;
+    }
     setDraft({ ...draft, [field]: value });
+    // Keep mid-number edits near the same digit after React inserts separators.
+    requestAnimationFrame(() => { if (document.activeElement === input) input.setSelectionRange(caret, caret); });
     const inputError = numericInputError(value, fieldNumberKind(field));
     setErrors(current => {
       const next = { ...current };
@@ -494,9 +490,9 @@ function InputPage({ draft, setDraft, setCampaign }: {
                 <label key={field} className="block" data-testid={`field-${field}`}>
                   <span className="mb-2 flex items-center gap-1.5 text-[13px] font-bold text-foreground">{copy.label}<span className="text-[10px] font-semibold text-primary">*</span></span>
                   <span className="relative block">
-                    <input type="text" autoComplete="off" maxLength={MAX_INPUT_DIGITS + (field === 'spend' || field === 'revenue' ? 1 : 0)}
+                    <input type="text" autoComplete="off" maxLength={MAX_INPUT_DIGITS + 3 + (field === 'spend' || field === 'revenue' ? 1 : 0)}
                       inputMode={field === 'spend' || field === 'revenue' ? 'decimal' : 'numeric'}
-                      value={draft[field]} onChange={event => updateField(field, event.target.value)}
+                      value={formatNumericInput(draft[field])} onChange={event => updateField(field, event.currentTarget)}
                       onKeyDown={event => { if (event.key === 'Enter') event.preventDefault(); }}
                       aria-invalid={Boolean(error)} aria-describedby={error ? `error-${field}` : undefined}
                       data-testid={`input-${field === 'spend' ? 'ad-spend' : field}`}
@@ -755,15 +751,15 @@ function SimulationPage({
           <input
             type="text"
             autoComplete="off"
-            maxLength={MAX_INPUT_DIGITS + 1}
+            maxLength={MAX_INPUT_DIGITS + 4}
             inputMode="decimal"
-            value={simulationBudget}
-            onChange={(event) => setSimulationBudget(limitNumericDigits(event.target.value))}
+            value={formatNumericInput(simulationBudget)}
+            onChange={(event) => setSimulationBudget(readGroupedInput(event.currentTarget))}
             data-testid="input-simulation-budget"
             aria-invalid={Boolean(budgetError)}
             aria-describedby={budgetError ? 'error-simulation-budget' : undefined}
             className="display-font h-14 w-full min-w-0 rounded-xl border border-input bg-background px-4 pr-14 text-xl font-semibold tracking-[-0.04em] outline-none transition-colors placeholder:text-muted-foreground/35 focus:border-primary focus:ring-2 focus:ring-primary/15"
-            placeholder="예: 1000000"
+            placeholder="예: 1,000,000"
           />
           <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-xs font-semibold text-muted-foreground">원</span>
         </label>
@@ -965,8 +961,8 @@ function DiagnosisPage({ data }: { data: CampaignData | null }) {
           <div>
             <label htmlFor="target-roas" className="mb-2 block text-xs font-bold text-muted-foreground">목표 ROAS (%)</label>
             <div className="relative">
-              <input id="target-roas" type="text" maxLength={MAX_INPUT_DIGITS + 1} inputMode="decimal" data-testid="input-target-roas"
-                value={settings.targetRoas} onChange={(event) => setSettings(prev => ({...prev, targetRoas: limitNumericDigits(event.target.value)}))}
+              <input id="target-roas" type="text" maxLength={MAX_INPUT_DIGITS + 4} inputMode="decimal" data-testid="input-target-roas"
+                value={formatNumericInput(settings.targetRoas)} onChange={(event) => { const value = readGroupedInput(event.currentTarget); setSettings(prev => ({...prev, targetRoas: value})); }}
                 className="display-font h-12 w-full rounded-xl border border-input bg-background px-4 pr-12 text-xl font-bold outline-none focus:border-primary focus:ring-2 focus:ring-primary/15" />
               <span className="pointer-events-none absolute right-4 top-3 text-sm text-muted-foreground">%</span>
             </div>
@@ -1111,7 +1107,7 @@ function Router({
   setSimulationBudget: (next: string) => void;
 }) {
   return (
-    <Shell>
+    <Shell><CampaignWorkspace draft={draft} campaign={campaign} setDraft={setDraft} setCampaign={setCampaign} setSimulationBudget={setSimulationBudget} />
       <Switch>
         <Route path="/" component={HomePage} />
         <Route path="/input">
@@ -1133,7 +1129,7 @@ function Router({
         <Route path="/simulation">
           <SimulationPage data={campaign} simulationBudget={simulationBudget} setSimulationBudget={setSimulationBudget} />
         </Route>
-        <Route component={NotFound} />
+        <Route path="/campaigns">{null}</Route><Route path="/compare">{null}</Route><Route component={NotFound} />
       </Switch>
     </Shell>
   );
@@ -1153,12 +1149,14 @@ function App() {
   const [simulationBudget, setSimulationBudget] = useState('');
 
   useEffect(() => {
+    // Do not overwrite legacy storage on mount, including unreadable data.
+    if (draft === initialState.draft && campaign === initialState.campaign) return;
     try {
       window.localStorage.setItem(campaignStorageKey, JSON.stringify({ draft, campaign }));
     } catch {
       // Keep the current in-memory flow working if storage is unavailable.
     }
-  }, [draft, campaign]);
+  }, [draft, campaign, initialState]);
 
   return (
     <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
