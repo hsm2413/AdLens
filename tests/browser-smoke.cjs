@@ -9,6 +9,8 @@ const url = process.env.ADLENS_TEST_URL || 'http://127.0.0.1:5173';
   try {
     const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, permissions: ['clipboard-read', 'clipboard-write'] });
     const page = await context.newPage();
+    // Optional short-lived Vercel share URL; keep it in the process environment only.
+    if (process.env.ADLENS_TEST_AUTH_URL) await page.goto(process.env.ADLENS_TEST_AUTH_URL);
     const errors = []; page.on('pageerror', e => errors.push(e.message));
     let count = 0;
     const pass = label => { count++; console.log('PASS browser', label); };
@@ -93,6 +95,18 @@ const url = process.env.ADLENS_TEST_URL || 'http://127.0.0.1:5173';
     await page.getByRole('button',{name:'캠페인으로 저장',exact:true}).click(); await page.getByRole('textbox',{name:'캠페인 이름',exact:true}).fill('저장 실패'); await page.getByRole('button',{name:'캠페인 저장',exact:true}).click();
     await page.getByRole('status').filter({hasText:'저장하지 못했습니다.'}).waitFor();
     assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('adlens_campaigns_v3')).campaigns.length),0); pass('storage quota failure never reports success');
+    await nav('/input');
+    for (const field of ['ad-spend','impressions','clicks','conversions','revenue']) await page.getByTestId(`input-${field}`).fill('0');
+    await save('0 기준');
+    for (const field of ['ad-spend','impressions','clicks','conversions','revenue']) await page.getByTestId(`input-${field}`).fill('999999999999');
+    await save('12자리 최대값');
+    await nav('/compare');
+    await page.getByLabel('비교 기준 A').selectOption({label:'0 기준'}); await page.getByLabel('비교 대상 B').selectOption({label:'12자리 최대값'});
+    const zeroRoas = page.getByRole('row').filter({has:page.getByRole('rowheader',{name:'ROAS',exact:true})});
+    assert.match(await zeroRoas.innerText(),/—.*100%.*—.*—/s);
+    assert.ok(!(await page.locator('main').innerText()).match(/NaN|Infinity/)); pass('zero denominator comparison UI');
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= 360));
+    await nav('/campaigns'); assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= 360)); pass('12 digit values fit mobile comparison and cards');
     assert.deepEqual(errors,[]); pass('no browser runtime errors');
     console.log(`${count} browser smoke groups passed`);
   } finally { await browser.close(); }
