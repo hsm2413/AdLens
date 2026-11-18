@@ -214,6 +214,20 @@ function formatNumber(value: number) {
   return formatSafeCount(value);
 }
 
+function readGroupedInput(input: HTMLInputElement): string {
+  const raw = input.value;
+  const beforeCaret = raw.slice(0, input.selectionStart ?? raw.length).replace(/,/g, '').length;
+  const value = limitNumericDigits(raw.replace(/,/g, ''));
+  const formatted = formatNumericInput(value);
+  let caret = 0, characters = 0;
+  while (caret < formatted.length && characters < Math.min(beforeCaret, value.length)) {
+    if (formatted[caret] !== ',') characters++;
+    caret++;
+  }
+  requestAnimationFrame(() => { if (document.activeElement === input) input.setSelectionRange(caret, caret); });
+  return value;
+}
+
 function formatWon(value: MetricValue) {
   return formatSafeMoney(value);
 }
@@ -737,15 +751,15 @@ function SimulationPage({
           <input
             type="text"
             autoComplete="off"
-            maxLength={MAX_INPUT_DIGITS + 1}
+            maxLength={MAX_INPUT_DIGITS + 4}
             inputMode="decimal"
-            value={simulationBudget}
-            onChange={(event) => setSimulationBudget(limitNumericDigits(event.target.value))}
+            value={formatNumericInput(simulationBudget)}
+            onChange={(event) => setSimulationBudget(readGroupedInput(event.currentTarget))}
             data-testid="input-simulation-budget"
             aria-invalid={Boolean(budgetError)}
             aria-describedby={budgetError ? 'error-simulation-budget' : undefined}
             className="display-font h-14 w-full min-w-0 rounded-xl border border-input bg-background px-4 pr-14 text-xl font-semibold tracking-[-0.04em] outline-none transition-colors placeholder:text-muted-foreground/35 focus:border-primary focus:ring-2 focus:ring-primary/15"
-            placeholder="예: 1000000"
+            placeholder="예: 1,000,000"
           />
           <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-xs font-semibold text-muted-foreground">원</span>
         </label>
@@ -947,8 +961,8 @@ function DiagnosisPage({ data }: { data: CampaignData | null }) {
           <div>
             <label htmlFor="target-roas" className="mb-2 block text-xs font-bold text-muted-foreground">목표 ROAS (%)</label>
             <div className="relative">
-              <input id="target-roas" type="text" maxLength={MAX_INPUT_DIGITS + 1} inputMode="decimal" data-testid="input-target-roas"
-                value={settings.targetRoas} onChange={(event) => setSettings(prev => ({...prev, targetRoas: limitNumericDigits(event.target.value)}))}
+              <input id="target-roas" type="text" maxLength={MAX_INPUT_DIGITS + 4} inputMode="decimal" data-testid="input-target-roas"
+                value={formatNumericInput(settings.targetRoas)} onChange={(event) => { const value = readGroupedInput(event.currentTarget); setSettings(prev => ({...prev, targetRoas: value})); }}
                 className="display-font h-12 w-full rounded-xl border border-input bg-background px-4 pr-12 text-xl font-bold outline-none focus:border-primary focus:ring-2 focus:ring-primary/15" />
               <span className="pointer-events-none absolute right-4 top-3 text-sm text-muted-foreground">%</span>
             </div>
