@@ -224,7 +224,10 @@ function readGroupedInput(input: HTMLInputElement): string {
     if (formatted[caret] !== ',') characters++;
     caret++;
   }
-  requestAnimationFrame(() => { if (document.activeElement === input) input.setSelectionRange(caret, caret); });
+  // Format and restore within this input event. React receives the same display
+  // value, so no deferred callback can overwrite a later selection or keystroke.
+  if (input.value !== formatted) input.value = formatted;
+  input.setSelectionRange(caret, caret);
   return value;
 }
 
@@ -418,18 +421,8 @@ function InputPage({ draft, setDraft, setCampaign }: {
   const updateField = (field: keyof CampaignDraft, input: HTMLInputElement) => {
     // Keep an invalid value visible for correction rather than silently
     // accepting, rounding, or converting it to scientific notation.
-    const rawValue = input.value;
-    const beforeCaret = rawValue.slice(0, input.selectionStart ?? rawValue.length).replace(/,/g, '').length;
-    const value = limitNumericDigits(rawValue.replace(/,/g, ''));
-    const formatted = formatNumericInput(value);
-    let caret = 0, characters = 0;
-    while (caret < formatted.length && characters < Math.min(beforeCaret, value.length)) {
-      if (formatted[caret] !== ',') characters++;
-      caret++;
-    }
+    const value = readGroupedInput(input);
     setDraft({ ...draft, [field]: value });
-    // Keep mid-number edits near the same digit after React inserts separators.
-    requestAnimationFrame(() => { if (document.activeElement === input) input.setSelectionRange(caret, caret); });
     const inputError = numericInputError(value, fieldNumberKind(field));
     setErrors(current => {
       const next = { ...current };
