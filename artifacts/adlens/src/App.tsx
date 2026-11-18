@@ -260,14 +260,14 @@ function downloadCampaignCsv(data: CampaignData) {
     ['CTR', metrics.ctr, '%'],
     ['CPC', metrics.cpc, '원'],
     ['CPM', metrics.cpm, '원'],
-    ['RPC', metrics.rpc, '원'],
-    ['RPM', metrics.rpm, '원'],
+    ['클릭당 수익(RPC)', metrics.rpc, '원'],
+    ['1,000회 노출당 수익 (RPM)', metrics.rpm, '원'],
     ['CVR', metrics.cvr, '%'],
     ['CPA', metrics.cpa, '원'],
-    ['AOV', metrics.aov, '원'],
+    ['객단가 (AOV)', metrics.aov, '원'],
     ['ROAS', metrics.roas, '%'],
-    ['ACOS', metrics.acos, '%'],
-    ['광고비 차감액 (기타 비용 미반영)', metrics.afterAdSpend, '원'],
+    ['광고비 비중(ACOS)', metrics.acos, '%'],
+    ['광고비 차감 후 매출', metrics.afterAdSpend, '원'],
   ];
   const quote = (value: string | number | null) => `"${String(value ?? '계산 불가').replace(/"/g, '""')}"`;
   const csv = '\uFEFF' + entries.map(row => row.map(quote).join(',')).join('\r\n');
@@ -290,7 +290,7 @@ function Shell({ children }: { children: ReactNode }) {
     { path: '/input', label: '데이터 입력', num: '01' },
     { path: '/dashboard', label: '성과 분석', num: '02' },
     { path: '/diagnosis', label: '성과 진단', num: '03' },
-    { path: '/simulation', label: '예산 시뮬레이션', num: '04' },
+    { path: '/simulation', label: '광고 예산 계산기', num: '04' },
   ];
   return (
     <div className="app-grid min-h-[100dvh] bg-background">
@@ -372,13 +372,13 @@ function HomePage() {
           <h1 className="mt-6 text-[clamp(2.4rem,5.3vw,4.45rem)] font-extrabold leading-[1.15] tracking-[-0.075em] text-foreground">
             복잡한 광고 성과,<br/><span className="text-primary">한눈에 분석하세요.</span>
           </h1>
-          <p className="mt-5 max-w-lg text-sm leading-7 text-muted-foreground sm:text-base">광고비부터 매출까지 5가지 데이터로 KPI를 계산하세요. 목표 ROAS를 정하면 필요한 개선 폭과 검증할 A/B 실험까지 한 번에 연결해 줍니다.</p>
+          <p className="mt-5 max-w-lg text-sm leading-7 text-muted-foreground sm:text-base">광고비부터 매출까지 5가지 데이터로 광고 성과를 계산하세요. 목표 ROAS를 정하면 필요한 개선 폭과 검증할 A/B 테스트까지 한 번에 연결해 줍니다.</p>
           <div className="mt-7 flex flex-wrap items-center gap-3">
             <PrimaryButton onClick={() => debugSetLocation(setLocation, '/input', 'home CTA click')} testId="button-start-analysis">무료로 성과 계산하기 <ArrowRight size={17}/></PrimaryButton>
             <span className="flex items-center gap-1.5 text-xs text-muted-foreground"><ShieldCheck size={15} className="text-accent"/> 회원가입 없이 · 브라우저 내 계산</span>
           </div>
           <div className="mt-8 flex flex-wrap gap-3 text-[11px] font-semibold text-muted-foreground">
-            {['실시간 KPI 계산', '목표 ROAS 역산', '실험 계획 · 예산 시뮬레이션'].map(item => <span key={item} className="flex items-center gap-1.5"><Check size={14} className="text-primary"/>{item}</span>)}
+            {['실시간 KPI 계산', '목표 ROAS 역산', 'A/B 테스트 · 광고 예산 계산기'].map(item => <span key={item} className="flex items-center gap-1.5"><Check size={14} className="text-primary"/>{item}</span>)}
           </div>
         </div>
         <div className="animate-rise-in-delay-2 overflow-hidden rounded-[20px] border border-border bg-white shadow-[0_22px_65px_hsl(216_48%_31%_/_0.09)]">
@@ -396,14 +396,14 @@ function HomePage() {
               <div key={key} className="rounded-xl border border-border bg-white p-4"><p className="text-[11px] text-muted-foreground">{label} <span className="font-bold text-primary">{key}</span></p><p className="display-font mt-2 text-[23px] font-bold tracking-tight text-foreground">{value}</p></div>
             ))}
           </div>
-          <div className="flex items-center justify-between border-t border-border bg-muted/40 px-6 py-3 text-[11px] text-muted-foreground"><span>데이터 입력부터 개선 전략까지</span><span className="flex items-center gap-1 font-bold text-primary">AdLens Analysis <ArrowRight size={13}/></span></div>
+          <div className="flex items-center justify-between border-t border-border bg-muted/40 px-6 py-3 text-[11px] text-muted-foreground"><span>광고 성과 계산부터 개선 방향까지</span><span className="flex items-center gap-1 font-bold text-primary">AdLens Analysis <ArrowRight size={13}/></span></div>
         </div>
       </section>
       <section className="mt-14 grid gap-4 border-t border-border pt-9 sm:grid-cols-3 lg:mt-20">
         {[
           { icon: Calculator, n: '01', title: '실시간 계산', body: '광고 데이터 5개만 입력하면 핵심 지표와 세부 계산값을 확인합니다.' },
           { icon: Gauge, n: '02', title: '목표 기반 의사결정', body: '목표 ROAS 달성에 필요한 전환수·전환율·CPC를 역산합니다.' },
-          { icon: Compass, n: '03', title: '다음 실험 · 예산 시뮬레이션', body: '가설과 성공 기준을 정한 뒤 예산을 변경했을 때의 예상 성과를 확인합니다.' },
+          { icon: Compass, n: '03', title: 'A/B 테스트 · 광고 예산 계산기', body: '가설과 성공 기준을 정한 뒤 예산을 변경했을 때의 예상 성과를 확인합니다.' },
         ].map(({ icon: Icon, n, title, body }) => (
           <div key={n} className="rounded-xl border border-border bg-white p-6 shadow-sm" data-testid={`card-how-${n}`}>
             <div className="mb-5 flex items-center justify-between"><span className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary"><Icon size={19}/></span><span className="display-font text-sm font-bold text-border">{n}</span></div>
@@ -539,7 +539,7 @@ type MetricDisplay = {
 function DetailedMetricCard({ metric, featured = false }: { metric: MetricDisplay; featured?: boolean }) {
   return (
     <article className={`metric-detail-card rounded-xl border bg-white p-5 transition-colors hover:border-primary/35 ${featured ? 'border-primary/30' : 'border-border'}`} data-testid={metric.testId}>
-      <div className="flex items-start justify-between gap-2"><div><span className="text-[13px] font-bold text-foreground">{metric.title}</span><span className="display-font ml-1.5 text-[11px] font-bold text-primary">{metric.code}</span></div><span title={metric.description} aria-label={metric.description} className="rounded-full bg-muted p-1 text-muted-foreground"><CircleHelp size={13}/></span></div>
+      <div className="flex items-start justify-between gap-2"><div><span className="text-[13px] font-bold text-foreground">{metric.title}</span>{metric.code && <span className="display-font ml-1.5 text-[11px] font-bold text-primary">{metric.code}</span>}</div><span title={metric.description} aria-label={metric.description} className="rounded-full bg-muted p-1 text-muted-foreground"><CircleHelp size={13}/></span></div>
       <div title={metric.value} className={`display-font mt-5 min-w-0 break-all text-[clamp(1.4rem,2.3vw,1.94rem)] font-bold leading-tight tracking-[-0.06em] ${featured ? 'text-primary' : 'text-foreground'}`}>{metric.value}</div>
       <div className="mt-5 border-t border-border pt-3"><p className="text-[10px] font-bold text-muted-foreground">계산 공식</p><p className="mt-1.5 break-keep text-[11px] leading-5 text-foreground">{metric.formula}</p></div>
       <p className="mt-2 text-[11px] leading-5 text-muted-foreground">{metric.description}</p>
@@ -551,7 +551,7 @@ function MetricGroup({ title, english, subtitle, icon: Icon, metrics }: { title:
   return (
     <section className="mt-9" aria-label={title}>
       <div className="mb-4 flex items-center gap-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"><Icon size={19}/></span><div><h2 className="text-[17px] font-extrabold tracking-tight">{title} <span className="display-font ml-1 text-[11px] font-semibold tracking-normal text-muted-foreground">{english}</span></h2><p className="mt-1 text-xs text-muted-foreground">{subtitle}</p></div></div>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{metrics.map(metric => <DetailedMetricCard key={metric.code} metric={metric} featured={['CTR','CVR','ROAS'].includes(metric.code)}/>)}</div>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{metrics.map(metric => <DetailedMetricCard key={metric.testId} metric={metric} featured={['CTR','CVR','ROAS'].includes(metric.code)}/>)}</div>
     </section>
   );
 }
@@ -638,18 +638,18 @@ function DashboardPage({ data }: { data: CampaignData | null }) {
     { code:'CTR', title:'클릭률', value:formatPercent(metrics.ctr,2), formula:'(클릭수 ÷ 노출수) × 100', description:'노출 중 클릭이 발생한 비율입니다. 소재·타겟팅 검토에 활용합니다.', testId:'metric-ctr' },
     { code:'CPC', title:'클릭당 비용', value:formatWon(metrics.cpc), formula:'광고비 ÷ 클릭수', description:'광고 클릭 1회를 얻는 데 사용한 평균 광고비입니다.', testId:'metric-cpc' },
     { code:'CPM', title:'1,000회 노출당 비용', value:formatWon(metrics.cpm), formula:'(광고비 ÷ 노출수) × 1,000', description:'광고가 1,000회 노출되는 데 들어간 평균 비용입니다.', testId:'metric-cpm' },
-    { code:'RPC', title:'클릭당 매출', value:formatWon(metrics.rpc), formula:'매출 ÷ 클릭수', description:'클릭 1회당 귀속된 평균 매출액입니다. 순이익은 아닙니다.', testId:'metric-rpc' },
-    { code:'RPM', title:'1,000회 노출당 매출', value:formatWon(metrics.rpm), formula:'(매출 ÷ 노출수) × 1,000', description:'노출 1,000회당 귀속된 평균 매출을 환산한 값입니다.', testId:'metric-rpm' },
+    { code:'', title:'클릭당 수익(RPC)', value:formatWon(metrics.rpc), formula:'매출 ÷ 클릭수', description:'클릭 1회당 귀속된 평균 매출액입니다. 순이익은 아닙니다.', testId:'metric-rpc' },
+    { code:'', title:'1,000회 노출당 수익 (RPM)', value:formatWon(metrics.rpm), formula:'(매출 ÷ 노출수) × 1,000', description:'노출 1,000회당 귀속된 평균 매출을 환산한 값입니다.', testId:'metric-rpm' },
   ];
   const conversion: MetricDisplay[] = [
     { code:'CVR', title:'전환율', value:formatPercent(metrics.cvr,2), formula:'(전환수 ÷ 클릭수) × 100', description:'클릭 중 설정한 목표 행동이 완료된 비율입니다.', testId:'metric-cvr' },
     { code:'CPA', title:'전환당 비용', value:formatWon(metrics.cpa), formula:'광고비 ÷ 전환수', description:'전환 1건을 얻는 데 사용한 평균 광고비입니다.', testId:'metric-cpa' },
-    { code:'AOV', title:'전환당 매출', value:formatWon(metrics.aov), formula:'매출 ÷ 전환수', description:'전환 1건당 평균 귀속 매출입니다. 구매 전환인 경우 객단가로 활용할 수 있습니다.', testId:'metric-aov' },
+    { code:'', title:'객단가 (AOV)', value:formatWon(metrics.aov), formula:'매출 ÷ 전환수', description:'전환 1건당 평균 귀속 매출입니다. 구매 전환인 경우 객단가로 활용할 수 있습니다.', testId:'metric-aov' },
   ];
   const financial: MetricDisplay[] = [
-    { code:'ROAS', title:'광고 수익률', value:formatPercent(metrics.roas,0), formula:'(매출 ÷ 광고비) × 100', description:'광고비 대비 귀속 매출 비율입니다. 광고 외 비용을 반영한 이익률이 아닙니다.', testId:'metric-roas' },
-    { code:'ACOS', title:'매출 대비 광고비 비중', value:formatPercent(metrics.acos,2), formula:'(광고비 ÷ 매출) × 100', description:'귀속 매출 중 광고비가 차지하는 비율입니다. 매출이 0이면 계산하지 않습니다.', testId:'metric-acos' },
-    { code:'AFTER AD', title:'광고비 차감 잔여액', value:formatWon(metrics.afterAdSpend), formula:'매출 − 광고비', description:'상품 원가, 배송비, 인건비 등 기타 비용을 차감하기 전의 단순 차액입니다.', testId:'metric-ad-balance' },
+    { code:'ROAS', title:'광고 수익률', value:formatPercent(metrics.roas,0), formula:'(매출 ÷ 광고비) × 100', description:'광고비 대비 매출 비율을 나타낸 값입니다.', testId:'metric-roas' },
+    { code:'', title:'광고비 비중(ACOS)', value:formatPercent(metrics.acos,2), formula:'(광고비 ÷ 매출) × 100', description:'귀속 매출 중 광고비가 차지하는 비율입니다. 매출이 0이면 계산하지 않습니다.', testId:'metric-acos' },
+    { code:'', title:'광고비 차감 후 매출', value:formatWon(metrics.afterAdSpend), formula:'매출 − 광고비', description:'상품 원가, 배송비, 인건비 등 기타 비용을 차감하기 전의 단순 차액입니다.', testId:'metric-ad-balance' },
   ];
   return (
     <div className="mx-auto max-w-7xl px-5 pb-10 pt-9 lg:px-8 lg:pb-20 lg:pt-12">
@@ -675,12 +675,12 @@ function DashboardPage({ data }: { data: CampaignData | null }) {
       <section className="mt-4 overflow-hidden rounded-xl border border-border bg-white p-5 sm:p-7" data-testid="card-revenue-breakdown">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-2"><div><h2 className="text-base font-bold">매출 · 광고비 구조</h2><p className="mt-1 text-xs text-muted-foreground">광고비와 매출의 단순 관계를 시각화했습니다.</p></div><ChartNoAxesCombined size={19} className="text-primary"/></div>
         {data.revenue > 0 ? <div className="flex h-5 overflow-hidden rounded-full bg-muted"><div className="h-full bg-primary" style={{width:`${Math.min(data.spend/data.revenue*100,100)}%`}}/><div className="h-full flex-1 bg-accent/50"/></div> : <div className="h-5 rounded-full bg-muted"/>}
-        <div className="mt-4 flex flex-wrap justify-between gap-3 text-xs"><span className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-sm bg-primary"/> 광고비 {formatWon(data.spend)}</span><span className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-sm bg-accent/50"/> 광고비 차감 잔여액 {formatWon(metrics.afterAdSpend)}</span></div>
+        <div className="mt-4 flex flex-wrap justify-between gap-3 text-xs"><span className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-sm bg-primary"/> 광고비 {formatWon(data.spend)}</span><span className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-sm bg-accent/50"/> 광고비 차감 후 매출 {formatWon(metrics.afterAdSpend)}</span></div>
         <p className="mt-3 text-[11px] leading-5 text-muted-foreground"><Info size={13} className="mr-1 inline"/>광고비가 매출을 초과하는 경우 파란색 막대가 100%가 됩니다. 기타 비용은 미반영이며, 잔여액은 순이익이 아닙니다.</p>
       </section>
       <div className="mt-5 flex flex-col items-start justify-between gap-4 rounded-xl border border-primary/15 bg-[#f0f6ff] p-5 sm:flex-row sm:items-center sm:p-6">
         <div><p className="text-sm font-bold">다음 분석 단계도 확인해 보세요.</p><p className="mt-1 text-xs text-muted-foreground">목표를 입력해 개선 경로를 계산하고, 실험 가설과 예산 시나리오를 함께 정하세요.</p></div>
-        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row"><PrimaryButton onClick={() => debugSetLocation(setLocation, '/diagnosis', 'dashboard diagnosis CTA click')} testId="button-view-diagnosis">목표 기반 진단 <ChevronRight size={16}/></PrimaryButton><PrimaryButton onClick={() => debugSetLocation(setLocation, '/simulation', 'dashboard simulation CTA click')} testId="button-view-simulation" variant="quiet">예산 시뮬레이션 <Calculator size={16}/></PrimaryButton></div>
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row"><PrimaryButton onClick={() => debugSetLocation(setLocation, '/diagnosis', 'dashboard diagnosis CTA click')} testId="button-view-diagnosis">목표 기반 진단 <ChevronRight size={16}/></PrimaryButton><PrimaryButton onClick={() => debugSetLocation(setLocation, '/simulation', 'dashboard simulation CTA click')} testId="button-view-simulation" variant="quiet">광고 예산 계산기 <Calculator size={16}/></PrimaryButton></div>
       </div>
     </div>
   );
@@ -710,7 +710,7 @@ function SimulationPage({
   useDebugLifecycle('SimulationPage');
 
   if (!data) {
-    return <EmptyAnalysis onStart={() => debugSetLocation(setLocation, '/input', 'empty simulation CTA click')} title="먼저 캠페인 데이터를 입력하세요." body="예산 시뮬레이션은 입력한 캠페인의 실제 효율을 기준으로 계산합니다." />;
+    return <EmptyAnalysis onStart={() => debugSetLocation(setLocation, '/input', 'empty simulation CTA click')} title="먼저 캠페인 데이터를 입력하세요." body="광고 예산 계산기는 입력한 캠페인의 실제 효율을 기준으로 계산합니다." />;
   }
 
   const budget = Number(simulationBudget);
@@ -726,9 +726,9 @@ function SimulationPage({
   };
 
   const results = [
-    { label: '예상 클릭', value: estimates.clicks === null ? '—' : formatNumber(estimates.clicks), note: '현재 클릭 효율 유지 가정', testId: 'simulation-clicks' },
-    { label: '예상 전환', value: estimates.conversions === null ? '—' : formatNumber(estimates.conversions), note: '현재 전환 효율 유지 가정', testId: 'simulation-conversions' },
-    { label: '예상 매출', value: estimates.revenue === null ? '—' : formatWon(estimates.revenue), note: '현재 매출 효율 유지 가정', testId: 'simulation-revenue' },
+    { label: '예상 클릭', value: estimates.clicks === null ? '—' : formatNumber(estimates.clicks), note: '', testId: 'simulation-clicks' },
+    { label: '예상 전환', value: estimates.conversions === null ? '—' : formatNumber(estimates.conversions), note: '', testId: 'simulation-conversions' },
+    { label: '예상 매출', value: estimates.revenue === null ? '—' : formatWon(estimates.revenue), note: '', testId: 'simulation-revenue' },
   ];
 
   return (
@@ -745,13 +745,13 @@ function SimulationPage({
       <section className="rounded-2xl border border-border bg-card p-5 sm:p-7 animate-rise-in-delay-1" data-testid="card-simulation-input">
         <div className="mb-6 flex items-start justify-between gap-4">
           <div>
-            <h2 className="text-base font-bold">시뮬레이션 예산</h2>
+            <h2 className="text-base font-bold">광고 예산 계산기</h2>
             <p className="mt-1 text-xs leading-5 text-muted-foreground">현재 광고비 {formatWon(data.spend)}를 기준으로 계산합니다.</p>
           </div>
           <Calculator size={18} className="text-primary" />
         </div>
         <label className="relative block">
-          <span className="sr-only">시뮬레이션 예산</span>
+          <span className="sr-only">광고 예산 계산기</span>
           <input
             type="text"
             autoComplete="off"
@@ -783,7 +783,7 @@ function SimulationPage({
         )}
       </section>
 
-      <section className="mt-4 grid gap-3 sm:grid-cols-3 animate-rise-in-delay-2" aria-label="예산 시뮬레이션 결과">
+      <section className="mt-4 grid gap-3 sm:grid-cols-3 animate-rise-in-delay-2" aria-label="광고 예산 계산기 결과">
         {results.map((result, index) => (
           <div key={result.testId} className={`rounded-2xl border p-5 card-shadow ${index === 2 ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card'}`} data-testid={result.testId}>
             <div className={`mb-6 flex items-center justify-between text-xs font-bold ${index === 2 ? 'text-primary-foreground/70' : 'text-muted-foreground'}`}>
@@ -791,7 +791,7 @@ function SimulationPage({
               <span className={`h-1.5 w-1.5 rounded-full ${index === 2 ? 'bg-secondary' : 'bg-accent'}`} />
             </div>
             <div className={`display-font min-w-0 break-all text-[clamp(1.12rem,2.4vw,1.5rem)] font-bold tracking-[-0.05em] ${index === 2 ? 'text-secondary' : 'text-foreground'}`}>{canEstimate ? result.value : '—'}</div>
-            <div className={`mt-2 text-[11px] ${index === 2 ? 'text-primary-foreground/70' : 'text-muted-foreground'}`}>{result.note}</div>
+            {result.note && <div className={`mt-2 text-[11px] ${index === 2 ? 'text-primary-foreground/70' : 'text-muted-foreground'}`}>{result.note}</div>}
           </div>
         ))}
       </section>
@@ -824,6 +824,18 @@ type StoredDecisionSettings = {
 
 const decisionStorageKey = 'adlens_decision_settings_v2';
 
+const channelLabels: Record<MediaChannel, string> = {
+  google: 'Google', naver: '네이버', meta: 'Meta', tiktok: 'TikTok', kakao: '카카오',
+  search: '검색광고', display: '디스플레이 광고', other: '매체 미지정',
+};
+
+// Legacy selections used category names, not specific platforms. Ask the user to re-select
+// a specific platform rather than guessing which platform their old selection meant.
+function normalizeMediaChannel(saved: unknown): MediaChannel {
+  return saved === 'google' || saved === 'naver' || saved === 'meta' || saved === 'tiktok' || saved === 'kakao'
+    ? saved : 'google';
+}
+
 function campaignFingerprint(data: CampaignData): string {
   return [data.spend, data.impressions, data.clicks, data.conversions, data.revenue].join('|');
 }
@@ -833,7 +845,7 @@ function readDecisionSettings(data: CampaignData | null): StoredDecisionSettings
   const currentRoas = data && data.spend > 0 ? data.revenue / data.spend * 100 : 0;
   // This is a user-editable starting *example*, never an industry benchmark.
   const suggestedRoas = currentRoas > 0 ? Math.min(100000, Math.max(10, Math.ceil(currentRoas * 1.2 / 10) * 10)) : 200;
-  const defaults: StoredDecisionSettings = { fingerprint, targetRoas: String(suggestedRoas), marginPercent: '', lever: 'conversion', channel: 'other', conversionEvent: 'purchase' };
+  const defaults: StoredDecisionSettings = { fingerprint, targetRoas: String(suggestedRoas), marginPercent: '', lever: 'conversion', channel: 'google', conversionEvent: 'purchase' };
   if (typeof window === 'undefined') return defaults;
   try {
     const stored = JSON.parse(window.localStorage.getItem(decisionStorageKey) ?? 'null') as StoredDecisionSettings | null;
@@ -843,7 +855,7 @@ function readDecisionSettings(data: CampaignData | null): StoredDecisionSettings
       targetRoas: typeof stored.targetRoas === 'string' ? stored.targetRoas : defaults.targetRoas,
       marginPercent: typeof stored.marginPercent === 'string' ? stored.marginPercent : '',
       lever: stored.lever === 'cpc' ? 'cpc' : 'conversion',
-      channel: stored.channel === 'meta' || stored.channel === 'search' || stored.channel === 'display' ? stored.channel : 'other',
+      channel: normalizeMediaChannel(stored.channel),
       conversionEvent: stored.conversionEvent === 'lead' || stored.conversionEvent === 'other' ? stored.conversionEvent : 'purchase',
     };
   } catch {
@@ -896,13 +908,13 @@ function DiagnosisPage({ data }: { data: CampaignData | null }) {
   };
 
   const report = [
-    'AdLens | 목표 기반 캠페인 실험 노트',
+    'AdLens | 목표 기반 캠페인 A/B 테스트',
     `광고비: ${formatWon(data.spend)} / 매출: ${formatWon(data.revenue)}`,
     `현재 ROAS: ${formatPercent(current.roas, 0)} / 목표 ROAS: ${validGoal ? formatPercent(goalRaw, 0) : '미입력'}`,
     `필요 매출: ${formatWon(analysis.revenueRequired)} / 추가 필요 매출: ${formatWon(analysis.extraRevenue)}`,
     `전환율 경로: ${conversionText} / 목표 CVR: ${formatPercent(analysis.conversion.value, 2)}`,
     `클릭 비용 경로: ${cpcText}`,
-    `매체: ${settings.channel} / 전환: ${settings.conversionEvent}`,
+    `매체: ${channelLabels[settings.channel]} / 전환: ${settings.conversionEvent}`,
     `선택 실험: ${experiment.name}`,
     `가설: ${experiment.hypothesis}`,
     `대조군 A: ${experiment.a}`,
@@ -980,10 +992,10 @@ function DiagnosisPage({ data }: { data: CampaignData | null }) {
         </div>
         <div className="mt-5 grid gap-4 border-t border-border pt-5 sm:grid-cols-2" data-testid="section-campaign-context">
           <div>
-            <label htmlFor="campaign-channel" className="mb-2 block text-xs font-bold text-muted-foreground">광고 매체 (선택 · 실험안을 구체화해요)</label>
+            <label htmlFor="campaign-channel" className="mb-2 block text-xs font-bold text-muted-foreground">광고 매체</label>
             <select id="campaign-channel" data-testid="select-campaign-channel" value={settings.channel} onChange={(event) => setSettings(prev => ({...prev, channel: event.target.value as MediaChannel}))}
               className="h-11 w-full rounded-lg border border-input bg-background px-3 text-sm font-medium outline-none focus:border-primary">
-              <option value="other">매체 미지정</option><option value="meta">Meta (인스타그램·페이스북)</option><option value="search">네이버 등 검색광고</option><option value="display">디스플레이·GFA·GDN</option>
+              <option value="google">Google</option><option value="naver">네이버</option><option value="meta">Meta</option><option value="tiktok">TikTok</option><option value="kakao">카카오</option>
             </select>
           </div>
           <div>
@@ -1009,7 +1021,7 @@ function DiagnosisPage({ data }: { data: CampaignData | null }) {
 
       <section className="mt-8 animate-rise-in-delay-2" data-testid="section-improvements">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="flex items-center gap-2 text-lg font-bold"><Layers3 size={19} className="text-primary"/> 02. 목표 달성 경로 비교</h2>
+          <h2 className="flex items-center gap-2 text-lg font-bold"><Layers3 size={19} className="text-primary"/> 02. 1차 A/B 테스트</h2>
           <span className="text-xs text-muted-foreground">한 번에 한 지표만 바꾼 가정</span>
         </div>
         <div className="grid gap-3 md:grid-cols-2">
@@ -1035,8 +1047,8 @@ function DiagnosisPage({ data }: { data: CampaignData | null }) {
 
       <section className="mt-8 rounded-2xl border border-border bg-white p-5 sm:p-7 animate-rise-in-delay-3" data-testid="section-actions">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <div><div className="flex items-center gap-2"><FlaskConical size={19} className="text-primary"/><h2 className="text-lg font-bold">03. 다음 A/B 실험 노트</h2></div><p className="mt-2 text-xs text-muted-foreground">위에서 선택한 개선 경로에 따라 한 가지 실험안을 만듭니다.</p></div>
-          <button type="button" onClick={copyReport} data-testid="button-copy-decision-report" className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-border bg-white px-3.5 text-xs font-bold text-primary hover:bg-primary/5"><ClipboardCopy size={15}/>{copied?'노트 복사 완료':'실험 노트 복사'}</button>
+          <div><div className="flex items-center gap-2"><FlaskConical size={19} className="text-primary"/><h2 className="text-lg font-bold">03. 2차 A/B 테스트</h2></div><p className="mt-2 text-xs text-muted-foreground">위에서 선택한 개선 경로에 따라 한 가지 실험안을 만듭니다.</p></div>
+          <button type="button" onClick={copyReport} data-testid="button-copy-decision-report" className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-border bg-white px-3.5 text-xs font-bold text-primary hover:bg-primary/5"><ClipboardCopy size={15}/>{copied?'복사 완료':'복사'}</button>
         </div>
         <div className="rounded-xl border border-primary/15 bg-[#f5f8ff] p-4 sm:p-5">
           <p className="mb-1 text-[10px] font-bold tracking-[0.12em] text-primary">HYPOTHESIS · 검증할 가설</p>
@@ -1049,7 +1061,7 @@ function DiagnosisPage({ data }: { data: CampaignData | null }) {
         </div>
         <div className="mt-4 grid gap-3 rounded-xl bg-muted/50 p-4 sm:grid-cols-2">
           <div><p className="text-xs font-bold text-muted-foreground">확인할 주요 지표</p><p className="mt-1 text-sm font-bold text-foreground">{goalMet?'현재 수치 유지 · 재현성 확인':pickedAvailable && canPlan ? experiment.primary : '추가 측정 후 목표 설정'}</p></div>
-          <div><p className="text-xs font-bold text-muted-foreground">함께 지킬 조건</p><p className="mt-1 text-sm font-medium text-foreground">{experiment.guard}</p></div>
+          <div><p className="text-xs font-bold text-muted-foreground">함께 확인할 지표</p><p className="mt-1 text-sm font-medium text-foreground">{experiment.guard}</p></div>
         </div>
         <p className="mt-3 text-[11px] leading-5 text-muted-foreground">확인된 사실은 캠페인 집계 지표뿐입니다. {experiment.evidence} A/B 결과는 동일 기간·유사 조건에서 충분한 표본을 모은 뒤 판단하세요.</p>
       </section>
@@ -1076,7 +1088,7 @@ function DiagnosisPage({ data }: { data: CampaignData | null }) {
         <button type="button" onClick={() => debugSetLocation(setLocation, '/input', 'diagnosis restart click')} data-testid="button-restart-analysis" className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-bold text-muted-foreground transition-colors hover:text-primary"><RotateCcw size={16}/> 데이터 수정</button>
         <div className="flex flex-col gap-2 sm:flex-row">
           <Link href="/dashboard" data-testid="link-back-dashboard" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-card px-4 text-sm font-bold text-foreground no-underline hover:bg-muted"><ArrowLeft size={16}/> 성과 대시보드</Link>
-          <PrimaryButton onClick={() => debugSetLocation(setLocation, '/simulation', 'diagnosis simulation CTA click')} testId="button-diagnosis-simulation">예산 시뮬레이션 <Calculator size={17}/></PrimaryButton>
+          <PrimaryButton onClick={() => debugSetLocation(setLocation, '/simulation', 'diagnosis simulation CTA click')} testId="button-diagnosis-simulation">광고 예산 계산기 <Calculator size={17}/></PrimaryButton>
         </div>
       </div>
     </div>
