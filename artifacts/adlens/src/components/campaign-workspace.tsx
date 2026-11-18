@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useLocation } from 'wouter';
 import { calculateExtendedMetrics, type CampaignData } from '../lib/metrics';
 import { numericInputError } from '../lib/numeric-safety';
-import { channels, events, fields, emptyStore, readStore, writeStore, parseStore, validateData, upsertCampaign, deleteCampaign, duplicateCampaign, importLegacy, STORAGE_KEY, type CampaignRecord, type CampaignStore } from '../lib/campaign-store';
+import { channels, events, fields, emptyStore, readStore, writeStore, parseStore, validateData, upsertCampaign, deleteCampaign, duplicateCampaign, importLegacy, analysisCampaign, restoreCampaigns, STORAGE_KEY, type CampaignRecord, type CampaignStore } from '../lib/campaign-store';
 import { campaignPeriod, compareCampaigns, comparisonWarnings, comparisonSummary, comparisonCsv, displayValue, downloadText } from '../lib/campaign-comparison';
 
 type Draft = Record<keyof CampaignData, string>;
@@ -65,6 +65,8 @@ export function CampaignWorkspace({ draft, campaign, setDraft, setCampaign, setS
   // Preserve the original single campaign as the optional import source.
   const [legacy] = useState(campaign);
   const selected = store.campaigns.find(r => r.id === store.selectedCampaignId);
+  const active = analysisCampaign(store, campaign);
+  const draftMatches = selected && fields.every(k => draft[k].trim() !== '' && !numericInputError(draft[k], k === 'spend' || k === 'revenue' ? 'money' : 'count') && Number(draft[k]) === selected[k]);
   const editing = store.campaigns.find(r => r.id === editingId);
   useEffect(() => {
     const changed = (e: StorageEvent) => {
@@ -107,20 +109,21 @@ export function CampaignWorkspace({ draft, campaign, setDraft, setCampaign, setS
   const manage = location === '/campaigns', compare = location === '/compare';
   const canSave = location === '/input' || location === '/dashboard';
   return <div className="mx-auto max-w-7xl px-5 pt-5 lg:px-8" data-testid="campaign-workspace">
-    <div className="flex flex-wrap items-center gap-2"><Link className={button} href="/campaigns">저장된 캠페인 보기 ({store.campaigns.length})</Link>{store.campaigns.length >= 2 ? <Link className={button} href="/compare">캠페인 비교</Link> : <button className={button} disabled>캠페인 비교 · 2개 이상 필요</button>}
+    <div className="flex flex-wrap items-center gap-2">{location === '/' && <Link className={button} href="/campaigns">저장된 캠페인 보기 ({store.campaigns.length})</Link>}
       {canSave && <button className={button} onClick={() => { setEditingId(null); setShowSave(!showSave); }}>{showSave ? '저장 정보 닫기' : '캠페인으로 저장'}</button>}
-      {location === '/dashboard' && selected && <button className={button} onClick={() => addComparison(selected.id)}>저장된 캠페인을 비교에 추가</button>}
+      {location === '/dashboard' && <button className={button} disabled={!active} onClick={() => { if (active) addComparison(active.id); }}>현재 분석 캠페인을 비교에 추가</button>}
     </div>
-    {selected && <p className="mt-3 break-all text-sm">선택한 저장 캠페인: <strong>{selected.name}</strong> · 입력 수정은 저장 버튼을 누르기 전까지 저장본에 반영되지 않습니다.</p>}
+    {(campaign || selected) && <p data-testid="analysis-selection" className="mt-3 break-all text-sm">{active ? <>현재 분석: <strong>{active.name}</strong> 저장본과 일치합니다.</> : <>현재 분석은 저장 캠페인과 연결되지 않은 미저장 데이터입니다. 비교하려면 먼저 캠페인으로 저장하거나 저장된 캠페인을 열어 주세요.{selected && <> 이전 선택: <strong>{selected.name}</strong> (현재 분석과 다름).</>}</>}{location === '/input' && selected && !draftMatches && <> 입력값이 <strong>{selected.name}</strong> 저장본과 다릅니다. 명시적으로 업데이트하기 전까지 기존 저장본은 유지됩니다.</>}</p>}
     {notice && <p role="status" className="mt-3 rounded-lg border border-primary/25 bg-primary/5 p-3 text-sm">{notice}</p>}
     {canSave && showSave && <SaveForm key={editingId ?? 'new'} record={editing} save={save} cancel={() => { setShowSave(false); setEditingId(null); }} />}
     {manage && <section className="py-6"><h1 className="text-2xl font-bold">캠페인 관리</h1><p className="my-3 text-sm text-muted-foreground">데이터는 같은 기기·브라우저에만 저장되며 클라우드에 동기화되지 않습니다. 브라우저 데이터 삭제 시 소실될 수 있으니 JSON으로 백업하세요.</p>
       <div className="flex flex-wrap gap-2"><button className={button} disabled={blocked} onClick={() => downloadText(JSON.stringify(store, null, 2), 'AdLens_campaigns_backup.json', 'application/json')}>백업 내보내기(JSON)</button><label className={button}>백업 가져오기(JSON)<input className="mt-2 block max-w-full text-xs" type="file" accept=".json,application/json" aria-label="백업 파일" onChange={async e => {
         const file = e.target.files?.[0]; e.target.value = ''; if (!file) return;
         try { if (file.size > 10 * 1024 * 1024) throw new Error('백업은 10MB 이하 파일만 지원합니다.'); const next = parseStore(await file.text());
-          if (!window.confirm(`${next.campaigns.length}개 캠페인으로 현재 캠페인 목록을 교체할까요? 기존 목록은 먼저 백업해 주세요. 이전 V1.2 데이터는 유지됩니다.`)) return;
-          if (commit({ ...next, legacyImported: next.legacyImported || store.legacyImported }, true)) { setEditingId(null); setShowSave(false); report('백업을 복원했습니다. 캠페인을 열어 분석하세요.'); }
-        } catch (error) { report(`가져오기를 취소했습니다. ${message(error)}`); }
+          const restored = restoreCampaigns(store, next);
+          if (!window.confirm(`백업 ${next.campaigns.length}개를 기존 목록에 병합할까요? 기존 캠페인은 유지하고 ID가 같지만 내용이 다르면 별도 복원본으로 추가합니다. 분석·비교 연결은 해제하며 현재 분석값과 V1.2 데이터는 보존합니다.`)) { report('백업 복원을 취소했습니다. 목록과 현재 분석은 변경하지 않았습니다.'); return; }
+          if (commit(restored, true)) { setEditingId(null); setShowSave(false); report('백업을 복원했습니다. 기존 캠페인과 현재 분석값은 유지했습니다. 분석 선택을 해제했으므로 복원된 캠페인을 명시적으로 열어 분석하세요.'); }
+        } catch (error) { report(`백업 복원에 실패했습니다. 목록과 현재 분석은 변경하지 않았습니다. ${message(error)}`); }
       }} /></label></div>
       {legacy && !store.legacyImported && store.campaigns.length === 0 && <button className={`${button} mt-3`} onClick={() => { try { if (commit(importLegacy(store, legacy))) report('이전 캠페인을 가져왔습니다. 원래 데이터는 유지됩니다.'); } catch (e) { report(message(e)); } }}>이전 캠페인 가져오기</button>}
       <div className="my-5 grid gap-3 sm:grid-cols-2"><label>이름 검색<input className={input} type="search" value={search} onChange={e => setSearch(e.target.value)} /></label><label>매체 필터<select className={input} value={filter} onChange={e => setFilter(e.target.value)}><option value="">모든 매체</option>{Object.entries(channels).map(([v,l]) => <option key={v} value={v}>{l}</option>)}</select></label></div>

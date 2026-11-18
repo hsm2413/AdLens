@@ -268,6 +268,8 @@ function Shell({ children }: { children: ReactNode }) {
     { path: '/dashboard', label: '성과 분석', num: '02' },
     { path: '/diagnosis', label: '성과 진단', num: '03' },
     { path: '/simulation', label: '광고 예산 계산기', num: '04' },
+    { path: '/campaigns', label: '캠페인 관리', num: '05' },
+    { path: '/compare', label: '캠페인 비교', num: '06' },
   ];
   return (
     <div className="app-grid min-h-[100dvh] bg-background">
@@ -278,22 +280,14 @@ function Shell({ children }: { children: ReactNode }) {
             <span className="display-font text-[21px] font-bold tracking-[-0.065em] text-foreground">AdLens<span className="text-primary">.</span></span>
             <span className="ml-2 hidden rounded-md bg-muted px-2 py-1 text-[10px] font-bold tracking-wide text-muted-foreground lg:inline">MARKETING LAB</span>
           </Link>
-          <nav aria-label="주요 메뉴" className="hidden items-center gap-1 md:flex">
-            {steps.map((step) => (
-              <Link key={step.path} href={step.path} data-testid={`link-nav-${step.path.slice(1)}`}
-                className={`whitespace-nowrap rounded-lg px-3.5 py-2 text-[13px] font-semibold no-underline transition-colors ${location === step.path ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-muted hover:text-foreground'}`}>
-                {step.label}
-              </Link>
-            ))}
-          </nav>
           <Link href="/input" className="hidden items-center gap-2 rounded-lg border border-primary/20 px-3 py-2 text-xs font-bold text-primary no-underline transition-colors hover:bg-primary/5 sm:flex">
             <Calculator size={15} /> 계산기 열기 <ArrowRight size={14}/>
           </Link>
         </div>
-        <nav aria-label="모바일 주요 메뉴" className="scrollbar-hide mx-auto flex max-w-7xl gap-1 overflow-x-auto border-t border-border/70 px-4 py-1.5 md:hidden">
+        <nav aria-label="주요 메뉴" className="mx-auto grid max-w-7xl grid-cols-2 gap-1 border-t border-border/70 px-4 py-1.5 sm:grid-cols-3 lg:flex lg:flex-wrap lg:px-8">
           {steps.map((step) => (
-            <Link key={step.path} href={step.path} data-testid={`link-mobile-${step.path.slice(1)}`}
-              className={`whitespace-nowrap rounded-md px-3 py-2 text-[12px] font-semibold no-underline ${location === step.path ? 'bg-primary/10 text-primary' : 'text-muted-foreground'}`}>
+            <Link key={step.path} href={step.path} data-testid={`link-nav-${step.path.slice(1)}`} aria-current={location === step.path ? 'page' : undefined}
+              className={`flex min-h-11 min-w-0 items-center rounded-lg px-3 py-2 text-[12px] font-semibold no-underline transition-colors hover:bg-primary/5 lg:text-[13px] ${location === step.path ? 'bg-primary/10 text-primary' : 'text-muted-foreground'}`}>
               {step.num} {step.label}
             </Link>
           ))}

@@ -66,6 +66,28 @@ export function duplicateCampaign(record: CampaignRecord): CampaignRecord {
   const now = new Date().toISOString();
   return { ...record, id: crypto.randomUUID(), name: record.name.slice(0, 56) + ' 복사본', createdAt: now, updatedAt: now };
 }
+/** A selected ID alone does not establish that the current analysis is its saved data. */
+export function analysisCampaign(store: CampaignStore, data: CampaignData | null): CampaignRecord | undefined {
+  const selected = store.campaigns.find(r => r.id === store.selectedCampaignId);
+  return selected && data && fields.every(k => selected[k] === data[k]) ? selected : undefined;
+}
+
+/** Merge backups without deleting unrelated records or overwriting conflicting IDs. */
+export function restoreCampaigns(current: CampaignStore, backup: CampaignStore): CampaignStore {
+  const campaigns = [...current.campaigns];
+  const keys: (keyof CampaignRecord)[] = [...fields, 'name', 'channel', 'conversionEvent', 'startDate', 'endDate', 'note', 'createdAt', 'updatedAt'];
+  for (const record of backup.campaigns) {
+    const existing = campaigns.find(r => r.id === record.id);
+    if (!existing) { campaigns.push(record); continue; }
+    if (keys.every(k => existing[k] === record[k])) continue;
+    let id: string;
+    do { id = crypto.randomUUID(); } while (campaigns.some(r => r.id === id));
+    campaigns.push({ ...record, id, name: record.name.slice(0, 54) + ' (복원본)' });
+  }
+  const restored: CampaignStore = { ...current, campaigns, selectedCampaignId: null, comparisonIds: [], legacyImported: current.legacyImported || backup.legacyImported };
+  // Validate the merged store too (including the total record limit).
+  return parseStore(JSON.stringify(restored));
+}
 export function importLegacy(store: CampaignStore, data: CampaignData): CampaignStore {
   if (store.legacyImported || store.campaigns.length) throw new Error('이전 캠페인을 이미 가져왔거나 저장된 캠페인이 있습니다.');
   const now = new Date().toISOString();

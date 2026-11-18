@@ -5,6 +5,7 @@ require.extensions['.ts'] = (mod, file) => mod._compile(ts.transpileModule(fs.re
 const { calculateExtendedMetrics } = require('../artifacts/adlens/src/lib/metrics.ts');
 const { emptyStore, validateRecord, parseStore, upsertCampaign, deleteCampaign, duplicateCampaign, importLegacy, readStore, writeStore, STORAGE_KEY } = require('../artifacts/adlens/src/lib/campaign-store.ts');
 const { compareCampaigns, difference, comparisonWarnings, comparisonCsv, comparisonSummary, csvCell } = require('../artifacts/adlens/src/lib/campaign-comparison.ts');
+const { analysisCampaign, restoreCampaigns } = require('../artifacts/adlens/src/lib/campaign-store.ts');
 const a = { id: 'a', name: '캠페인 A', channel: 'google', conversionEvent: 'purchase', startDate: '2026-11-01', endDate: '2026-11-07', note: '', spend: 500000, impressions: 100000, clicks: 2500, conversions: 100, revenue: 2000000, createdAt: '2026-11-18T00:00:00Z', updatedAt: '2026-11-18T00:00:00Z' };
 const b = { ...a, id: 'b', name: '캠페인 B', conversions: 125, revenue: 2500000 };
 let passed = 0;
@@ -73,5 +74,46 @@ check('CSV BOM, numeric values, escaping and formula prevention', () => {
 check('summary includes names, periods, five KPIs and warnings', () => {
   const summary = comparisonSummary(a,b);
   for (const text of ['캠페인 A','캠페인 B','2026-11-01','CTR','CPC','CVR','CPA','ROAS','+100%p','+25%','통계적']) assert.ok(summary.includes(text),text);
+});
+check('analysis association only matches selected saved values', () => {
+  const store = upsertCampaign(emptyStore(), a);
+  assert.equal(analysisCampaign(store, {...a}).id, a.id);
+  assert.equal(analysisCampaign(store, b), undefined);
+  assert.equal(analysisCampaign(store, null), undefined);
+  assert.equal(store.campaigns[0].revenue, 2000000);
+  const edited = {...a, revenue: 3000000};
+  assert.equal(analysisCampaign(store, edited), undefined);
+  const saved = upsertCampaign(store, edited);
+  assert.equal(analysisCampaign(saved, edited).id, a.id);
+  assert.equal(store.campaigns[0].revenue, 2000000);
+});
+check('restore preserves existing and conflicting records and detaches analysis', () => {
+  const backup = upsertCampaign(upsertCampaign(emptyStore(),a),b);
+  const c = {...a, id:'c', name:'추가 C'};
+  const edited = {...a, revenue:3000000};
+  const current = {...upsertCampaign(upsertCampaign(upsertCampaign(emptyStore(),edited),b),c), comparisonIds:['a','b']};
+  const before = JSON.stringify(current);
+  const restored = restoreCampaigns(current,backup);
+  assert.equal(JSON.stringify(current),before);
+  assert.equal(restored.campaigns.length,4);
+  assert.equal(restored.campaigns.find(r=>r.id==='a').revenue,3000000);
+  assert.deepEqual(restored.campaigns.find(r=>r.id==='c'),c);
+  const recovered = restored.campaigns.find(r=>r.name.endsWith('(복원본)'));
+  assert.notEqual(recovered.id,'a'); assert.equal(recovered.revenue,2000000);
+  assert.equal(restored.selectedCampaignId,null); assert.deepEqual(restored.comparisonIds,[]);
+  assert.equal(analysisCampaign(restored,c),undefined);
+});
+check('identical backups do not duplicate records; empty backups do not erase data', () => {
+  const current = upsertCampaign(emptyStore(),a);
+  assert.equal(restoreCampaigns(current,current).campaigns.length,1);
+  assert.equal(restoreCampaigns(current,emptyStore()).campaigns.length,1);
+  assert.equal(restoreCampaigns(current,current).selectedCampaignId,null);
+});
+check('failed restore write leaves storage and caller state unchanged', () => {
+  const current=upsertCampaign(emptyStore(),a), before=JSON.stringify(current);
+  const restored=restoreCampaigns(current,upsertCampaign(emptyStore(),b));
+  let raw=before;
+  assert.throws(()=>writeStore({setItem(){throw new Error('quota');}},restored),/quota/);
+  assert.equal(raw,before); assert.equal(JSON.stringify(current),before);
 });
 console.log(`${passed} campaign tests passed`);
