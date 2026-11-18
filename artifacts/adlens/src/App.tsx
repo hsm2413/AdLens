@@ -1,5 +1,6 @@
 import { calculateMetrics, calculateExtendedMetrics } from './lib/metrics';
 import { CampaignWorkspace } from './components/campaign-workspace';
+import { formatNumericInput } from './lib/numeric-safety';
 import { type FormEvent, type ReactNode, useEffect, useMemo, useState } from 'react';
 import { ErrorBoundary } from '@/components/error-boundary';
 import NotFound from '@/pages/not-found';
@@ -400,11 +401,21 @@ function InputPage({ draft, setDraft, setCampaign }: {
     && Number(draft.clicks) <= Number(draft.impressions)
     && Number(draft.conversions) <= Number(draft.clicks);
   const preview = isPreviewReady ? calculateExtendedMetrics(parseDraft(draft)) : null;
-  const updateField = (field: keyof CampaignDraft, rawValue: string) => {
+  const updateField = (field: keyof CampaignDraft, input: HTMLInputElement) => {
     // Keep an invalid value visible for correction rather than silently
     // accepting, rounding, or converting it to scientific notation.
-    const value = limitNumericDigits(rawValue);
+    const rawValue = input.value;
+    const beforeCaret = rawValue.slice(0, input.selectionStart ?? rawValue.length).replace(/,/g, '').length;
+    const value = limitNumericDigits(rawValue.replace(/,/g, ''));
+    const formatted = formatNumericInput(value);
+    let caret = 0, characters = 0;
+    while (caret < formatted.length && characters < Math.min(beforeCaret, value.length)) {
+      if (formatted[caret] !== ',') characters++;
+      caret++;
+    }
     setDraft({ ...draft, [field]: value });
+    // Keep mid-number edits near the same digit after React inserts separators.
+    requestAnimationFrame(() => { if (document.activeElement === input) input.setSelectionRange(caret, caret); });
     const inputError = numericInputError(value, fieldNumberKind(field));
     setErrors(current => {
       const next = { ...current };
@@ -465,9 +476,9 @@ function InputPage({ draft, setDraft, setCampaign }: {
                 <label key={field} className="block" data-testid={`field-${field}`}>
                   <span className="mb-2 flex items-center gap-1.5 text-[13px] font-bold text-foreground">{copy.label}<span className="text-[10px] font-semibold text-primary">*</span></span>
                   <span className="relative block">
-                    <input type="text" autoComplete="off" maxLength={MAX_INPUT_DIGITS + (field === 'spend' || field === 'revenue' ? 1 : 0)}
+                    <input type="text" autoComplete="off" maxLength={MAX_INPUT_DIGITS + 3 + (field === 'spend' || field === 'revenue' ? 1 : 0)}
                       inputMode={field === 'spend' || field === 'revenue' ? 'decimal' : 'numeric'}
-                      value={draft[field]} onChange={event => updateField(field, event.target.value)}
+                      value={formatNumericInput(draft[field])} onChange={event => updateField(field, event.currentTarget)}
                       onKeyDown={event => { if (event.key === 'Enter') event.preventDefault(); }}
                       aria-invalid={Boolean(error)} aria-describedby={error ? `error-${field}` : undefined}
                       data-testid={`input-${field === 'spend' ? 'ad-spend' : field}`}
