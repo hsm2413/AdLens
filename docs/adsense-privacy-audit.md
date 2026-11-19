@@ -11,7 +11,7 @@
 | 광고비/노출/클릭/전환/매출, 입력 draft와 분석값 | localStorage adlens_campaign_data; 계산·다시 열기 | 앱 코드의 업로드 없음 | 자동 만료 없음; 사이트 데이터 삭제. 개별 캠페인 삭제와 별개 | src/App.tsx |
 | 목표 ROAS, 마진율, 매체, 전환유형, 개선경로, 기준 수치 fingerprint | localStorage adlens_decision_settings_v2; 진단 설정 유지 | 업로드 없음 | 사이트 데이터 삭제 | src/App.tsx |
 | 캠페인 수치/이름/메모/기간/매체/전환유형, UUID, 생성·수정 시각, 선택·비교 ID, 이전 데이터 가져오기 표시 | localStorage adlens_campaigns_v3 | 업로드 없음 | 캠페인 삭제 또는 사이트 데이터 삭제; 기존 분석·v1.2 데이터 별도 보존 | src/lib/campaign-store.ts, components/campaign-workspace.tsx |
-| 예산 입력 | React 메모리; 시나리오 계산 | 없음 | 새로고침/종료 시 초기화; 별도 저장 키 없음 | src/App.tsx |
+| 광고 예산 계산기 입력 | React 메모리; 광고 예산 계산 | 없음 | 새로고침/종료 시 초기화; 별도 저장 키 없음 | src/App.tsx |
 | JSON 가져오기 | 사용자가 선택한 파일을 file.text()로 읽고 검증, 확인 후 병합 | 서버 업로드 없음 | 복원 후 캠페인 저장소 보유; 원본 파일은 사용자가 관리 | components/campaign-workspace.tsx |
 | CSV·JSON 다운로드 | Blob/object URL로 기기에 파일 생성 | 사용자 직접 전달 제외, 앱 전송 없음 | 다운로드 파일은 사용자가 삭제; object URL 해제 | App.tsx, lib/campaign-comparison.ts |
 | 요약 복사 | 기기 클립보드 | 앱의 서버 전송 없음; OS/클립보드 동기화 설정 별개 | 이용자·운영체제 관리 | App.tsx, campaign-workspace.tsx |
@@ -26,7 +26,7 @@
 
 개인정보처리방침은 브라우저 데이터와 외부 요청을 구분한다. 모든 정보가 브라우저에만 머문다거나 모든 위탁·국외 이전이 없다고 주장하지 않는다. 이름·메모에 개인정보가 입력될 가능성을 고려해 입력하지 말도록 안내한다. JSON 백업 파일 자체가 기밀일 수 있으므로 사용자가 관리한다.
 
-## 공개 전 필수 확인
+## A단계: 개인정보처리방침 정식 공개 (AdSense 비활성 유지)
 
 config/publication.json은 공개 문구 설정이며 비밀정보 저장 장소가 아니다. 현재 status=draft, reviewed=false, 나머지 필드는 빈 값이다.
 다음 사항을 실제 운영 자료로 확인하여 채우고 내용을 다시 검토해야 한다.
@@ -40,12 +40,35 @@ config/publication.json은 공개 문구 설정이며 비밀정보 저장 장소
 - 국외 직접 수집/이전 여부, 법적 근거, 항목, 모든 해당 국가, 시기·방법, 수령자 법인·연락처, 목적·기간, 거부 절차·효과(internationalTransfers).
 - 실제 시행 중인 안전조치(safetyMeasures); 구현하지 않은 암호화·접근통제 정책을 기재하지 않음.
 - 계정 운영/문의가 추가되면 항목·보유기간·처리근거를 다시 조사.
-- published/reviewed는 법률 준수 자동 인증이 아니다. 본문에 남은 초안 표현, 광고 제공업체 목록, 계약 사항까지 실질 검토 후 별도 사용자 승인 필요.
+- published/reviewed는 법률 준수 자동 인증이 아니다. 본문에 남은 초안 표현과 현재 호스팅·글꼴 서비스의 계약 사항까지 실질 검토 후 별도 사용자 승인 필요. 미활성 광고는 향후 도입 안내로 구분하고 실제 광고 제공업체 목록은 B단계에서 확정한다.
+
+### A단계 완료·승인 체크리스트
+
+- [ ] 위 운영자·책임자·이메일·시행일과 현재 처리 현황을 사용자가 확정한다.
+- [ ] 확정된 문구를 config/publication.json 및 본문에 반영하고 초안 표현을 정리한다. 확인되지 않은 법적 관계나 보유기간을 임의로 채우지 않는다.
+- [ ] ADSENSE_MODE=off를 유지한다. Publisher ID, AdSense 승인, CMP 준비는 A단계 공개의 선행조건이 아니다. 광고 확인 메타·seller 항목·광고 요청이 없어야 한다.
+- [ ] VERCEL_ENV=production 빌드, /privacy 직접 접근·새로고침·푸터·모바일·기존 데이터 보존을 검증한다. 현재는 필수 정보 미확정으로 Production 빌드가 차단되는 상태다.
+- [ ] 사용자가 개인정보처리방침 최종 문구와 main 병합·Production 배포를 별도로 승인한다. A단계 승인에는 광고 활성화, 심사 신청, 결제 또는 호스팅 변경 승인이 포함되지 않는다.
+- [ ] 승인 후 Production에서 개인정보처리방침 접근 및 광고 비활성 상태를 확인한다. 이번 작업에서는 이 배포를 실행하지 않는다.
+
+개인정보처리방침 공개 자체를 AdSense 수익화 승인과 묶지 않는다. A단계는 현재 서비스의 처리 사실을 정확히 공개하는 단계이며, Hobby에서의 상업적 이용 제한을 해제하거나 광고 수익화를 허용하는 절차가 아니다.
 
 Vite 빌드는 VERCEL_ENV=production일 때 필수값이 없으면 실패한다. 로컬/Preview에서는 초안과 noindex를 표시한다.
 Vercel 밖에서 Production 산출물을 만들 때도 VERCEL_ENV=production을 지정해야 한다. Preview 산출물을 Production으로 수동 승격하는 것은 이 빌드 검사를 우회하므로 금지하고, 승인 후 Production 환경에서 새로 빌드한다.
 
-## AdSense 준비 단계
+## B단계: Google AdSense 수익화 (A단계와 별도 승인)
+
+### B단계 입력·승인 체크리스트
+
+- [ ] 사용자가 상업적 이용이 가능한 Vercel 플랜 또는 다른 호스팅을 선택하고 실제 이용 조건을 확인한다. 플랜 변경·결제·이전은 각각 별도 승인 후 수행한다. 현재 확인된 Hobby에서는 광고 수익화를 진행하지 않는다.
+- [ ] 실제 AdSense 계정, Publisher ID, 계정에서 제공한 ads.txt 항목, 대상 사이트와 등록·승인 상태를 확인한다.
+- [ ] 사이트 확인용 메타/ads.txt 반영 및 사이트 소유권 확인·심사 신청을 사용자가 별도로 승인한다. 검증용 코드를 게시하는 것과 광고 송출은 구분한다.
+- [ ] 실제 적용 지역, 광고 제공업체 목록, 추가 데이터 항목·목적·보유기간·제3자 제공/위탁·국외 이전 관계를 확인하고 처리방침을 갱신한다. 호스팅 이전 시 현재 호스팅 고지도 다시 검토한다.
+- [ ] 해당 지역에 필요한 Google 인증 CMP/TCF 및 동의·거부·철회 흐름을 설정하고 실제로 검증한다. 인증되지 않은 자체 팝업이나 단순 설정값으로 준수했다고 간주하지 않는다.
+- [ ] Google의 사이트 승인을 확인한 뒤 광고 배치·제외 영역·모바일·기능 가림·중복 로딩·동의 처리와 기존 기능을 검증할 계획을 확정한다. 실제 광고 요청을 수반하는 검증도 사전 승인을 받는다.
+- [ ] 사용자가 광고 활성화 변경과 Production 반영을 별도로 승인한다. 검증 결과를 보고하고, 승인되지 않은 광고를 임의로 송출하지 않는다.
+
+### 연결 구현 단계
 
 1. 기본 상태: ADSENSE_MODE=off. ID 없어도 기능 정상, 광고 스크립트 없음, ads.txt는 주석 한 줄만 반환.
 2. 사이트 확인: 실제 계정에서 Publisher ID와 ads.txt 항목 확인. ADSENSE_MODE=verify, ADSENSE_PUBLISHER_ID=실제 ca-pub 값, ADSENSE_ADS_TXT_LINE=계정에서 제공한 정확한 DIRECT 항목.
@@ -73,8 +96,8 @@ SPA에서는 이미 실행된 광고 스크립트가 경로 이동 후 남을 �
 ## Vercel 요금제·도메인·계정 점검
 
 프로젝트 ad-lens / team_G55qZtfOQLUyyWrZ2NvslrqB 확인. 기존 운영 URL 유지.
-get_project/get_team/list_teams 응답에 billing plan이 없어 실제 요금제는 미확정. 요금제에 대한 추측 없이 Dashboard > Team > Settings > Billing에서 운영자가 확인해야 한다.
-Vercel 공식 Hobby 정책은 개인·비상업 이용으로 한정. 광고 수익화 전에 상업 사용이 허용되는 플랜/계약인지 확인해야 하며 구매·업그레이드는 수행하지 않음.
+팀 crazy2413-4702의 실제 요금제는 **Hobby로 확인됨**. 확인 근거: 2026-11-19 사용자가 Vercel 연결 정보로 확인한 결과를 전달함. 앞선 도구 응답에서 요금제 필드가 누락되어 미확정으로 기록했던 내용을 이 확인 결과로 갱신함.
+Vercel 공식 Hobby 정책 및 Fair Use Guidelines에 따라 Google AdSense를 포함한 광고 수익화 목적의 상업적 이용은 현재 Hobby에서 진행하지 않는다. AdSense 실제 활성화 전에 상업적 이용이 가능한 Vercel 플랜 또는 다른 호스팅 환경이 필요하다. 요금제 변경·유료 결제·호스팅 이전은 임의로 수행하지 않으며 별도 사용자 승인을 받아야 한다.
 
 Google은 Public Suffix List에 포함된 플랫폼의 서브도메인을 사이트 범주로 안내하며 최신 목록에 vercel.app이 있다. 따라서 ad-lens-alpha.vercel.app은 해당 범주로 볼 근거가 있다. 커스텀 도메인을 무조건 필수라고 결론 내릴 수는 없다.
 다만 Google의 최초 가입 URL 안내와 Sites 추가 UI는 조건/계정에 따라 다를 수 있고, 실제 AdSense 계정 등록 및 승인을 확인하지 못했다. 사이트 심사나 승인 가능성을 보장하지 않는다. 도메인 구매/변경 없음.
@@ -128,6 +151,7 @@ Vercel Preview 결과와 최신 커밋/CI는 PR 본문에 최종 기록. 실제 
   https://publicsuffix.org/list/public_suffix_list.dat
 - Vercel Hobby:
   https://vercel.com/docs/plans/hobby
+  https://vercel.com/docs/limits/fair-use-guidelines
 - Vercel 개인정보:
   https://vercel.com/legal/privacy-notice
 - Google Fonts:

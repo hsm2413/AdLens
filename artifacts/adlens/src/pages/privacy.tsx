@@ -40,7 +40,7 @@ export default function PrivacyPage() {
     </nav>
     <div className="space-y-4">
       <Section index={1}>
-        <p>입력한 광고 성과를 계산·진단하고 예산 시나리오, 캠페인 저장·비교, 파일 백업 기능을 제공하기 위해 이용자가 선택한 데이터를 현재 기기·브라우저에서 처리합니다. 회원가입·로그인·웹 문의 양식은 제공하지 않습니다.</p>
+        <p>성과 분석, 성과 진단, 광고 예산 계산기, 캠페인 관리·비교, 파일 백업 기능을 제공하기 위해 이용자가 선택한 데이터를 현재 기기·브라우저에서 처리합니다. 회원가입·로그인·웹 문의 양식은 제공하지 않습니다.</p>
         <p>기능 사용에 이름, 이메일, 전화번호를 요구하지 않습니다. 캠페인 이름이나 메모에는 고객명·연락처 등 개인을 식별할 수 있는 정보를 입력하지 마세요.</p>
         <Reviewed text={publication.processingBasis} />
       </Section>
@@ -49,7 +49,7 @@ export default function PrivacyPage() {
           <li><strong>광고 입력·분석:</strong> 광고비, 노출수, 클릭수, 전환수, 매출액, 입력 중인 값과 분석값. 브라우저 localStorage의 <code className="break-all">adlens_campaign_data</code>에 보관합니다.</li>
           <li><strong>진단 설정:</strong> 목표 ROAS, 광고 매체, 전환 유형, 개선 경로, 선택한 마진율. <code className="break-all">adlens_decision_settings_v2</code>에 보관합니다.</li>
           <li><strong>캠페인:</strong> 성과 수치, 이름, 메모, 매체, 전환 유형, 기간, 생성·수정 시각, 내부 식별자, 분석·비교 선택 상태. <code className="break-all">adlens_campaigns_v3</code>에 보관합니다.</li>
-          <li><strong>예산 시나리오:</strong> 별도의 예산 입력은 페이지 실행 메모리에서 처리하며 독립된 저장 항목으로 보관하지 않습니다.</li>
+          <li><strong>광고 예산 계산기:</strong> 별도의 예산 입력은 페이지 실행 메모리에서 처리하며 독립된 저장 항목으로 보관하지 않습니다.</li>
           <li><strong>CSV·JSON:</strong> 다운로드 파일은 기기에 생성됩니다. 복원을 위해 선택한 JSON 파일은 브라우저에서 읽고 검증하며 서버로 업로드하지 않습니다. 복사를 선택하면 결과가 기기 클립보드에 기록됩니다.</li>
         </ul>
         <p>위 입력·캠페인 데이터를 서버 또는 Google로 보내는 기능은 현재 구현되어 있지 않습니다. 다만 사이트를 열면 브라우저가 Vercel에 페이지·정적 파일을 요청하고, Google Fonts에 글꼴을 요청합니다. 이 요청에는 IP 주소, 요청 주소, 브라우저·기기 관련 HTTP 정보 등이 포함될 수 있습니다. 이는 입력 수치를 서버에 저장하는 것과 다릅니다.</p>
