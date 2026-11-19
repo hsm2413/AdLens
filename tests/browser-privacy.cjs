@@ -1,0 +1,67 @@
+const { chromium } = require('playwright');
+const assert = require('node:assert/strict');
+const fs = require('node:fs/promises');
+const path = require('node:path');
+const url = process.env.ADLENS_TEST_URL || 'http://127.0.0.1:5175';
+const out = process.env.ADLENS_QA_DIR || path.join(require('node:os').tmpdir(), 'adlens-privacy');
+(async () => {
+  await fs.mkdir(out, { recursive: true });
+  const browser = await chromium.launch({ channel: 'chrome', headless: true });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  const requests = [], errors = [], results = [];
+  page.on('request', r => requests.push({ host: new URL(r.url()).hostname, method: r.method(), type: r.resourceType() }));
+  page.on('pageerror', e => errors.push(e.message));
+  const pass = x => { results.push(x); console.log('PASS privacy', x); };
+  try {
+    if (process.env.ADLENS_TEST_AUTH_URL) await page.goto(process.env.ADLENS_TEST_AUTH_URL);
+    const response = await page.goto(url + '/privacy');
+    assert.equal(response.status(), 200);
+    await page.getByRole('heading', { name: '개인정보처리방침', exact: true }).waitFor();
+    assert.equal(await page.getByTestId('privacy-draft').count(), 1);
+    assert.equal(await page.locator('html').getAttribute('lang'), 'ko');
+    assert.equal(await page.title(), '개인정보처리방침 | AdLens');
+    assert.equal(await page.locator('meta[name="robots"]').getAttribute('content'), 'noindex, nofollow');
+    assert.equal(await page.locator('meta[name="google-adsense-account"]').count(), 0);
+    await page.reload(); await page.getByTestId('privacy-page').waitFor();
+    pass('direct URL, reload, draft indicator and noindex');
+    const links = await page.getByTestId('privacy-page').locator('a[href^="https:"]').evaluateAll(els => els.map(x => x.href));
+    for (const required of ['https://adssettings.google.com/', 'https://policies.google.com/technologies/partner-sites']) assert.ok(links.includes(required));
+    assert.ok(links.some(x => x.includes('bbscttNo=20885') && !x.includes('amp;')));
+    assert.equal(await page.locator('a[href^="mailto:"]').count(), 0);
+    pass('official privacy links and no fabricated contact');
+    for (const width of [360, 768, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+      for (const a of await page.locator('nav[aria-label="개인정보처리방침 목차"] a').all()) {
+        assert.ok((await a.boundingBox()).width <= width);
+      }
+      await page.screenshot({ path: path.join(out, 'privacy-' + width + '.png'), fullPage: true });
+    }
+    pass('360/768/1280 privacy layout');
+    for (const route of ['/', '/input', '/dashboard', '/diagnosis', '/simulation', '/campaigns', '/compare']) {
+      await page.goto(url + route);
+      const footer = page.locator('footer').getByRole('link', { name: '개인정보처리방침', exact: true });
+      await footer.click(); await page.getByTestId('privacy-page').waitFor();
+      assert.equal(new URL(page.url()).pathname, '/privacy');
+    }
+    pass('footer from all seven main screens');
+    await page.goto(url + '/input'); await page.getByTestId('button-fill-sample').click(); await page.getByTestId('button-submit-analysis').click();
+    const before = await page.evaluate(() => ({ ...localStorage }));
+    await page.goto(url + '/privacy'); await page.getByTestId('privacy-page').waitFor();
+    assert.deepEqual(await page.evaluate(() => ({ ...localStorage })), before);
+    assert.equal(await page.getByTestId('analysis-selection').count(), 0);
+    assert.equal(await page.evaluate(() => sessionStorage.length), 0);
+    pass('privacy navigation preserves existing storage and hides campaign context');
+    const ads = await page.request.get(url + '/ads.txt');
+    assert.equal(ads.status(), 200); assert.match(ads.headers()['content-type'], /text\/plain/);
+    assert.match(await ads.text(), /^# AdLens:/); assert.doesNotMatch(await ads.text(), /pub-|<html/i);
+    const robots = await page.request.get(url + '/robots.txt'); assert.match(await robots.text(), /Allow: \//);
+    pass('ads.txt plain text comment only; robots accessible');
+    assert.equal(await page.locator('script[src*="adsbygoogle"]').count(), 0);
+    assert.deepEqual(requests.filter(r => /googlesyndication|doubleclick|google-analytics|fundingchoices/.test(r.host)), []);
+    assert.deepEqual(errors, []);
+    pass('no ads/analytics/CMP network calls or browser errors');
+  } catch (e) { await page.screenshot({ path: path.join(out, 'failure.png'), fullPage: true }); throw e; }
+  finally { await fs.writeFile(path.join(out, 'privacy-results.json'), JSON.stringify({ results, requests, errors }, null, 2)); await browser.close(); }
+})().catch(e => { console.error(e); process.exitCode = 1; });
+

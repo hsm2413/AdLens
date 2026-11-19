@@ -1,0 +1,118 @@
+import { useEffect, type ReactNode } from 'react';
+import { Link } from 'wouter';
+import publication from '../../config/publication.json';
+
+const sectionTitles = [
+  '처리 목적과 서비스 범위', '처리하는 정보와 저장 위치', '보유 기간',
+  '제3자 제공', '위탁 및 국외 수집·이전', '파기 절차와 방법',
+  '이용자의 권리와 행사 방법', '운영자·개인정보 보호책임자 및 문의',
+  '쿠키와 브라우저 저장소', 'Google AdSense와 광고 관련 정보', '변경 안내와 시행일',
+];
+function Section({ index, children }: { index: number; children: ReactNode }) {
+  return <section id={'privacy-' + index} className="scroll-mt-48 rounded-2xl border border-border bg-white p-5 sm:p-7">
+    <h2 className="mb-4 text-lg font-bold text-foreground">{index}. {sectionTitles[index - 1]}</h2>
+    <div className="space-y-3 break-words text-sm leading-7 text-muted-foreground">{children}</div>
+  </section>;
+}
+function External({ href, children }: { href: string; children: ReactNode }) {
+  return <a href={href} target="_blank" rel="noopener noreferrer" className="break-words font-semibold text-primary underline underline-offset-4">{children}<span className="sr-only"> (새 창)</span></a>;
+}
+function Reviewed({ text }: { text: string }) {
+  return text ? <p className="whitespace-pre-line">{text}</p> : <p className="rounded-lg bg-muted p-3">공개 전 확인 필요: 계약 및 실제 처리 설정을 확인하여 확정할 항목입니다.</p>;
+}
+export default function PrivacyPage() {
+  const draft = publication.status !== 'published' || !publication.reviewed;
+  useEffect(() => {
+    const previous = document.title;
+    document.title = '개인정보처리방침 | AdLens';
+    return () => { document.title = previous; };
+  }, []);
+  return <article className="mx-auto max-w-4xl px-5 py-8 sm:py-12 lg:px-8" data-testid="privacy-page">
+    <p className="text-xs font-bold tracking-widest text-primary">ADLENS · PRIVACY</p>
+    <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">개인정보처리방침</h1>
+    <p className="mt-4 text-sm leading-7 text-muted-foreground">AdLens는 개인이 운영하는 디지털 마케팅 성과 분석 서비스입니다. 광고 성과를 계산하는 브라우저 데이터와 웹사이트 접속 과정에서 외부 서비스가 처리하는 정보를 구분해 안내합니다.</p>
+    {draft && <aside data-testid="privacy-draft" className="mt-6 rounded-xl border border-primary/25 bg-primary/5 p-5 text-sm leading-7">
+      <strong className="block text-primary">검토용 초안 · 아직 시행되지 않았습니다</strong>
+      운영자명, 보호책임자, 연락처, 시행일과 외부 업체의 계약·보유기간·국외 이전 사항을 확인 중입니다. 확정된 개인정보처리방침이 아니며, 필수 항목 확인 전에는 운영 환경에 공개하지 않습니다. 현재 AdSense 광고는 비활성 상태입니다.
+    </aside>}
+    <nav aria-label="개인정보처리방침 목차" className="my-7 grid gap-2 rounded-2xl bg-muted p-5 sm:grid-cols-2">
+      {sectionTitles.map((title, i) => <a key={title} href={'#privacy-' + (i + 1)} className="min-h-11 py-2 text-sm font-semibold text-primary underline-offset-4 hover:underline">{i + 1}. {title}</a>)}
+    </nav>
+    <div className="space-y-4">
+      <Section index={1}>
+        <p>입력한 광고 성과를 계산·진단하고 예산 시나리오, 캠페인 저장·비교, 파일 백업 기능을 제공하기 위해 이용자가 선택한 데이터를 현재 기기·브라우저에서 처리합니다. 회원가입·로그인·웹 문의 양식은 제공하지 않습니다.</p>
+        <p>기능 사용에 이름, 이메일, 전화번호를 요구하지 않습니다. 캠페인 이름이나 메모에는 고객명·연락처 등 개인을 식별할 수 있는 정보를 입력하지 마세요.</p>
+        <Reviewed text={publication.processingBasis} />
+      </Section>
+      <Section index={2}>
+        <ul className="list-disc space-y-2 pl-5">
+          <li><strong>광고 입력·분석:</strong> 광고비, 노출수, 클릭수, 전환수, 매출액, 입력 중인 값과 분석값. 브라우저 localStorage의 <code className="break-all">adlens_campaign_data</code>에 보관합니다.</li>
+          <li><strong>진단 설정:</strong> 목표 ROAS, 광고 매체, 전환 유형, 개선 경로, 선택한 마진율. <code className="break-all">adlens_decision_settings_v2</code>에 보관합니다.</li>
+          <li><strong>캠페인:</strong> 성과 수치, 이름, 메모, 매체, 전환 유형, 기간, 생성·수정 시각, 내부 식별자, 분석·비교 선택 상태. <code className="break-all">adlens_campaigns_v3</code>에 보관합니다.</li>
+          <li><strong>예산 시나리오:</strong> 별도의 예산 입력은 페이지 실행 메모리에서 처리하며 독립된 저장 항목으로 보관하지 않습니다.</li>
+          <li><strong>CSV·JSON:</strong> 다운로드 파일은 기기에 생성됩니다. 복원을 위해 선택한 JSON 파일은 브라우저에서 읽고 검증하며 서버로 업로드하지 않습니다. 복사를 선택하면 결과가 기기 클립보드에 기록됩니다.</li>
+        </ul>
+        <p>위 입력·캠페인 데이터를 서버 또는 Google로 보내는 기능은 현재 구현되어 있지 않습니다. 다만 사이트를 열면 브라우저가 Vercel에 페이지·정적 파일을 요청하고, Google Fonts에 글꼴을 요청합니다. 이 요청에는 IP 주소, 요청 주소, 브라우저·기기 관련 HTTP 정보 등이 포함될 수 있습니다. 이는 입력 수치를 서버에 저장하는 것과 다릅니다.</p>
+        <p>Google Analytics 및 앱 자체의 방문자 추적·광고 스크립트는 현재 사용하지 않습니다.</p>
+      </Section>
+      <Section index={3}>
+        <p>브라우저 저장 데이터에는 앱이 정한 자동 만료 시간이 없습니다. 같은 기기와 브라우저에서 유지되며, 이용자가 삭제하거나 브라우저가 사이트 데이터를 정리할 때 제거됩니다. 시크릿 모드·저장 공간 정책에 따라 더 일찍 삭제될 수 있습니다.</p>
+        <p>다운로드한 파일과 복사한 클립보드 내용은 이용자의 기기·앱 설정에 따릅니다. 웹사이트에서 캠페인을 삭제해도 이미 내려받은 파일까지 삭제되지는 않습니다.</p>
+        <p>외부 서비스의 실제 접속 정보 보유기간은 계약과 설정 확인 후 기재합니다. 브라우저 데이터의 보유기간과 동일하다고 가정하지 않습니다.</p>
+        <Reviewed text={publication.providerRetention} />
+      </Section>
+      <Section index={4}>
+        <p>현재 앱에는 입력·캠페인 데이터를 외부 사업자에게 제공하는 전송 기능이 없습니다. 이용자가 다운로드·복사한 결과를 직접 다른 사람에게 전달하는 행위는 이용자가 관리합니다.</p>
+        <p>호스팅·글꼴 요청과 향후 광고 서비스의 처리 관계는 별도로 확인해야 합니다. 아래 미확정 항목을 근거로 모든 외부 처리가 없다고 해석해서는 안 됩니다.</p>
+        <Reviewed text={publication.thirdPartyDisclosure} />
+      </Section>
+      <Section index={5}>
+        <p><strong>Vercel:</strong> 사이트 호스팅과 콘텐츠 전송에 이용합니다. 접속·보안 관련 정보의 실제 기록 범위, 위탁 관계, 처리 국가와 보유기간은 운영 계정 및 계약 확인이 필요합니다. <External href="https://vercel.com/legal/privacy-notice">Vercel 개인정보 안내</External></p>
+        <p><strong>Google Fonts:</strong> 글꼴을 외부에서 불러옵니다. Google 서버에 대한 요청이 발생하며 브라우저가 IP 주소 및 요청 관련 정보를 전송할 수 있습니다. 글꼴 제공과 광고 개인화는 서로 다른 처리입니다. <External href="https://fonts.google.com/faq">Google Fonts 안내</External></p>
+        <Reviewed text={publication.processors} />
+        <p>해당하는 국외 수집·이전의 법적 근거, 항목, 국가, 시기·방법, 수령자와 연락처, 이용 목적·기간, 거부 방법과 효과를 확인하여 공개 전에 확정합니다. 특정 국가·법인 또는 동의·계약 근거를 추측해 기재하지 않습니다.</p>
+        <Reviewed text={publication.internationalTransfers} />
+      </Section>
+      <Section index={6}>
+        <p>캠페인 관리에서 개별 캠페인을 삭제할 수 있습니다. 이때 현재 분석값과 기존 입력 데이터는 별도로 남을 수 있습니다. 모든 로컬 데이터를 지우려면 브라우저 설정에서 이 사이트의 저장 데이터(쿠키 및 사이트 데이터)를 삭제하고 열려 있는 AdLens 탭을 닫으세요. 미리 필요한 데이터만 백업하세요.</p>
+        <p>다운로드한 CSV·JSON과 기기 클립보드는 이용자가 직접 삭제합니다. 앱은 이용자 기기의 파일을 원격으로 삭제하지 않습니다.</p>
+        <p>외부 서비스가 보관하는 로그 등의 파기 절차는 확인된 계약·보유기간 및 해당 사업자의 권리행사 절차에 따라 확정해야 합니다.</p>
+      </Section>
+      <Section index={7}>
+        <p>이용자는 현재 기기에서 저장 캠페인을 열람·수정·삭제하고 JSON으로 내보낼 수 있습니다. 서버 계정이나 클라우드 동기화가 없으므로 운영자가 이용자의 로컬 데이터를 원격으로 열람·복구할 수 없습니다.</p>
+        <p>개인정보 열람, 정정·삭제, 처리정지, 동의 철회 등 법령상 권리 및 법정대리인의 권리행사 문의는 확정된 아래 연락처를 통해 안내할 예정입니다.</p>
+        <Reviewed text={publication.rightsProcedure} />
+        <p><External href="https://www.privacy.go.kr/">개인정보 포털의 권리행사·분쟁조정 안내</External>를 참고할 수 있습니다.</p>
+        <p>서비스는 HTTPS로 제공되지만 localStorage는 이 기기·브라우저에 접근할 수 있는 사람에게 노출될 수 있습니다. 공용 기기에서는 사용 후 사이트 데이터를 정리하세요.</p>
+        <Reviewed text={publication.safetyMeasures} />
+      </Section>
+      <Section index={8}>
+        <dl className="grid gap-2 sm:grid-cols-[10rem_1fr]">
+          <dt className="font-bold">운영 형태</dt><dd>개인 운영</dd>
+          <dt className="font-bold">공개 운영자명</dt><dd>{publication.operatorName || '미정 · 공개 전 확정'}</dd>
+          <dt className="font-bold">개인정보 보호책임자</dt><dd>{publication.privacyOfficer || '성명·직책 미정 · 공개 전 확정'}</dd>
+          <dt className="font-bold">문의 이메일</dt><dd className="break-all">{publication.contactEmail ? <a className="text-primary underline" href={'mailto:' + publication.contactEmail}>{publication.contactEmail}</a> : '미정 · 현재 문의 접수 기능 없음'}</dd>
+        </dl>
+      </Section>
+      <Section index={9}>
+        <p>현재 실행되는 AdLens 기능은 위 localStorage를 사용하며 sessionStorage나 앱 자체 쿠키를 설정하지 않습니다. localStorage는 브라우저가 서버에 자동 첨부하는 쿠키와 다릅니다. 호스팅 보안 기능이나 외부 서비스의 저장 동작은 별도 설정에 따라 달라질 수 있습니다.</p>
+        <p>Chrome·Edge에서는 설정의 개인정보/사이트 데이터에서, Safari에서는 개인정보 보호/웹사이트 데이터 관리에서 저장 데이터와 쿠키를 확인·삭제하거나 차단할 수 있습니다. 메뉴명은 버전에 따라 달라질 수 있습니다. 저장을 차단하면 새로고침 이후 데이터 유지가 제한될 수 있습니다.</p>
+        <p>쿠키 차단만으로 이미 저장된 localStorage가 모두 삭제되는 것은 아닙니다. 전체 삭제 시 사이트 데이터 항목도 확인하세요.</p>
+      </Section>
+      <Section index={10}>
+        <p className="font-semibold text-foreground">현재 AdSense 광고는 활성화되어 있지 않습니다. 사이트 확인용 설정은 광고 승인·노출 성공을 뜻하지 않습니다.</p>
+        <p>추후 AdSense를 활성화하면 Google 및 참여하는 제3자 광고 제공업체가 쿠키·웹 비콘 등 관련 기술을 사용하고, 이 사이트 또는 다른 사이트의 이전 방문 기록에 따라 광고를 제공할 수 있습니다. 광고 요청 과정에서 IP 주소, 방문 페이지 URL, 쿠키·광고 식별자 등이 처리될 수 있습니다.</p>
+        <p><External href="https://adssettings.google.com/">Google 광고 설정</External>에서 맞춤 광고 설정을 관리할 수 있습니다. 맞춤 광고를 끄는 것만으로 모든 광고나 측정·부정행위 방지 처리가 중단되는 것은 아닙니다. <External href="https://policies.google.com/technologies/partner-sites">Google의 파트너 사이트 데이터 사용 안내</External>를 확인하세요.</p>
+        <p>실제 사용하는 제3자 광고 네트워크와 각 업체의 처리·거부 링크는 계정 설정 확인 후 활성화 전에 목록으로 공개해야 합니다. 현재 참여 업체 목록은 확정하지 않았습니다. 일부 업체의 선택 해제는 <External href="https://optout.aboutads.info/">업계 선택 해제 페이지</External>에서 지원합니다.</p>
+        <p>EEA·영국·스위스 이용자에게 맞춤 광고를 제공하려면 Google 인증 CMP 및 IAB TCF 요건을 검토해야 합니다. AdSense Privacy &amp; messaging 또는 인증된 CMP의 실제 동의·철회 기능을 설정하고 검증하기 전에는 광고를 활성화하지 않습니다. 이 페이지나 자체 안내 팝업은 인증 CMP를 대체하지 않습니다.</p>
+      </Section>
+      <Section index={11}>
+        <p>시행일: <strong>{publication.effectiveDate || '미정 · 정식 Production 반영 시 확정'}</strong></p>
+        <p>처리 목적·항목·외부 서비스 등이 변경되면 시행 전에 내용을 검토하고 이 페이지에 시행일과 변경 내용을 안내합니다. 법령상 별도 동의나 안내가 필요한 변경은 해당 절차를 이행한 후 적용해야 합니다.</p>
+        <p>이 초안은 실제 앱 코드 및 <External href="https://www.privacy.go.kr/front/bbs/bbsView.do?bbsNo=BBSMSTR_000000000049&amp;bbscttNo=20885">개인정보보호위원회 2026 개인정보 처리방침 작성지침</External>을 참고해 작성했습니다.</p>
+      </Section>
+    </div>
+    <Link href="/" className="mt-8 inline-flex min-h-11 items-center rounded-lg border border-border bg-white px-4 text-sm font-bold text-primary">AdLens 홈으로</Link>
+  </article>;
+}
+

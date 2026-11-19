@@ -1,0 +1,135 @@
+# AdLens 개인정보·광고 준비 조사 및 운영자 체크리스트
+
+조사일: 2026-11-19 (Asia/Seoul)
+기준 main/Production: b79e440eb1c40626e21266864172cfbbed0587fc (v1.3.0)
+개발 브랜치: feature/adsense-privacy. 이번 작업은 Preview 한정. 계정 가입, 심사 신청, 광고 송출, 요금제/도메인 변경 없음.
+
+## 실제 데이터 흐름
+
+| 항목 | 위치·목적 | 외부 전송 | 보유·삭제 | 관련 파일 |
+|---|---|---|---|---|
+| 광고비/노출/클릭/전환/매출, 입력 draft와 분석값 | localStorage adlens_campaign_data; 계산·다시 열기 | 앱 코드의 업로드 없음 | 자동 만료 없음; 사이트 데이터 삭제. 개별 캠페인 삭제와 별개 | src/App.tsx |
+| 목표 ROAS, 마진율, 매체, 전환유형, 개선경로, 기준 수치 fingerprint | localStorage adlens_decision_settings_v2; 진단 설정 유지 | 업로드 없음 | 사이트 데이터 삭제 | src/App.tsx |
+| 캠페인 수치/이름/메모/기간/매체/전환유형, UUID, 생성·수정 시각, 선택·비교 ID, 이전 데이터 가져오기 표시 | localStorage adlens_campaigns_v3 | 업로드 없음 | 캠페인 삭제 또는 사이트 데이터 삭제; 기존 분석·v1.2 데이터 별도 보존 | src/lib/campaign-store.ts, components/campaign-workspace.tsx |
+| 예산 입력 | React 메모리; 시나리오 계산 | 없음 | 새로고침/종료 시 초기화; 별도 저장 키 없음 | src/App.tsx |
+| JSON 가져오기 | 사용자가 선택한 파일을 file.text()로 읽고 검증, 확인 후 병합 | 서버 업로드 없음 | 복원 후 캠페인 저장소 보유; 원본 파일은 사용자가 관리 | components/campaign-workspace.tsx |
+| CSV·JSON 다운로드 | Blob/object URL로 기기에 파일 생성 | 사용자 직접 전달 제외, 앱 전송 없음 | 다운로드 파일은 사용자가 삭제; object URL 해제 | App.tsx, lib/campaign-comparison.ts |
+| 요약 복사 | 기기 클립보드 | 앱의 서버 전송 없음; OS/클립보드 동기화 설정 별개 | 이용자·운영체제 관리 | App.tsx, campaign-workspace.tsx |
+| sessionStorage/앱 쿠키 | 활성 앱 경로에서 사용 없음 | 해당 없음 | 해당 없음 | 전체 실행 경로 검색 및 브라우저 검증 |
+| 미사용 sidebar UI 쿠키 코드 | components/ui/sidebar.tsx에 sidebar_state 코드 존재하지만 실제 App에서 import/렌더하지 않음 | 현재 활성 기능으로 기재하지 않음 | 향후 사용 시 재검토 | components/ui/sidebar.tsx |
+| 회원가입/로그인/서버 문의 양식 | 없음 | 없음 | 계정 DB 없음; 문의 이메일 미정 | App.tsx, main.tsx |
+| Google Fonts (Inter, Noto Sans KR, Space Grotesk) | Google CSS/폰트 서버 요청, 기존 디자인 유지 | IP, URL/브라우저 등 HTTP 요청 정보 처리 가능; 입력 수치를 첨부하지 않음 | Google 실제 정책·설정 확인 필요. 기간/국가 추측 금지 | index.html, src/index.css |
+| Vercel 정적 호스팅/CDN/보안 | HTTP 접속 처리 | IP, URL, 요청 메타정보가 Vercel에 도달; 캠페인 API 없음 | 실제 로그 범위·접근·보유기간·국가·계약 미확인 | vercel.json, Vercel project |
+| Analytics/추적 | Google Analytics, gtag, 앱 방문 추적 API 없음 | 브라우저 테스트에서 광고/GA 요청 없음 | Vercel 계정 설정 전체 보장 아님 | src/main.tsx, App.tsx, index.html |
+| 개발 진단 WebSocket 래퍼 | DEV에서만 개발 연결 로그를 관찰; 광고 데이터 API 아님 | Vite 개발 HMR과 구분 | Production 경로 비활성 | src/App.tsx |
+| 향후 AdSense | 현재 off. 확인 모드에는 정적 메타/실제 seller 항목만, 광고 실행 없음 | 실제 활성화 시 Google/참여 사업자 쿠키·IP·식별자·페이지 URL 등 가능 | 사업자 목록·법적 관계·동의·보유기간을 먼저 확정 | lib/publication.ts, lib/adsense.ts, vite.config.ts |
+
+개인정보처리방침은 브라우저 데이터와 외부 요청을 구분한다. 모든 정보가 브라우저에만 머문다거나 모든 위탁·국외 이전이 없다고 주장하지 않는다. 이름·메모에 개인정보가 입력될 가능성을 고려해 입력하지 말도록 안내한다. JSON 백업 파일 자체가 기밀일 수 있으므로 사용자가 관리한다.
+
+## 공개 전 필수 확인
+
+config/publication.json은 공개 문구 설정이며 비밀정보 저장 장소가 아니다. 현재 status=draft, reviewed=false, 나머지 필드는 빈 값이다.
+다음 사항을 실제 운영 자료로 확인하여 채우고 내용을 다시 검토해야 한다.
+
+- 공개 운영자명: 개인 운영 사실만 확인됨. 실명/사업자명 미정.
+- 보호책임자 성명·직책, 접수 가능한 문의 이메일, 실제 권리행사 절차.
+- 시행일: 정식 Production 반영일에 확정. 임시 날짜를 사용하지 않음.
+- 처리 목적별 개인정보 해당 여부와 적법한 처리 근거(processingBasis).
+- 실제 제3자 제공 관계/해당 없음을 확인한 범위(thirdPartyDisclosure).
+- 수탁자·재수탁자 및 업무(processors), 실제 로그와 서비스별 보유·파기 기간(providerRetention).
+- 국외 직접 수집/이전 여부, 법적 근거, 항목, 모든 해당 국가, 시기·방법, 수령자 법인·연락처, 목적·기간, 거부 절차·효과(internationalTransfers).
+- 실제 시행 중인 안전조치(safetyMeasures); 구현하지 않은 암호화·접근통제 정책을 기재하지 않음.
+- 계정 운영/문의가 추가되면 항목·보유기간·처리근거를 다시 조사.
+- published/reviewed는 법률 준수 자동 인증이 아니다. 본문에 남은 초안 표현, 광고 제공업체 목록, 계약 사항까지 실질 검토 후 별도 사용자 승인 필요.
+
+Vite 빌드는 VERCEL_ENV=production일 때 필수값이 없으면 실패한다. 로컬/Preview에서는 초안과 noindex를 표시한다.
+Vercel 밖에서 Production 산출물을 만들 때도 VERCEL_ENV=production을 지정해야 한다. Preview 산출물을 Production으로 수동 승격하는 것은 이 빌드 검사를 우회하므로 금지하고, 승인 후 Production 환경에서 새로 빌드한다.
+
+## AdSense 준비 단계
+
+1. 기본 상태: ADSENSE_MODE=off. ID 없어도 기능 정상, 광고 스크립트 없음, ads.txt는 주석 한 줄만 반환.
+2. 사이트 확인: 실제 계정에서 Publisher ID와 ads.txt 항목 확인. ADSENSE_MODE=verify, ADSENSE_PUBLISHER_ID=실제 ca-pub 값, ADSENSE_ADS_TXT_LINE=계정에서 제공한 정확한 DIRECT 항목.
+   - Production에만 google-adsense-account 메타를 원본 HTML head에 생성. JS 실행에 의존하지 않음.
+   - 계정 항목의 pub ID 일치 검증 후 ads.txt 생성. 현재 구조는 Google DIRECT 항목만 허용. 다른 관계는 별도 검토.
+   - 개발/Preview에는 설정하더라도 계정 메타·seller ID가 생성되지 않음.
+   - 실제 ID가 제공되지 않아 실제 계정 소유권 확인/심사 검증은 미실행. 단위 테스트 fixture는 산출물에 포함되지 않음.
+3. 실제 광고: 이번 버전에서는 비활성. auto 등 모드 설정은 빌드에서 거절.
+   - lib/adsense.ts는 향후 사용할 중복 방지 로더 인터페이스이며 앱에서 호출하지 않음.
+   - 계정 승인, 상업 이용 허용 호스팅, 확정된 처리방침, Google 인증 CMP의 실제 어댑터와 동의/철회 흐름을 통합·검증한 뒤 별도 변경/승인 필요.
+   - 단순 Publisher ID 입력, 자체 팝업, localStorage 동의 플래그 또는 certifiedCmpReady=true 선언만으로 CMP 요건 충족을 주장하지 않음.
+   - Google Privacy & messaging에서 인증 CMP 메시지·언어·대상 지역·광고기술 제공업체·거부/동의 철회 진입점을 설정하고 시험.
+   - EEA/영국/스위스의 Google 인증 CMP/TCF 요건 확인. 한국을 포함한 다른 지역의 적용 법령도 별도 확인. 비개인화 광고 선택만으로 모든 동의/공개 의무가 사라진다고 가정하지 않음.
+   - 광고 로더 테스트는 가짜 DOM으로만 수행하며 실제 광고 요청을 전송하지 않음. 철회 후 이미 실행된 제3자 스크립트를 제거하는 것만으로 처리를 중단할 수 있다고 가정하지 않음.
+
+## 배치 및 UX 권고
+
+Auto Ads를 우선 검토하되, 현재 모든 페이지에서 미실행.
+최초 검토 후보는 공개 홈의 소개 본문 아래 여백. 실제 승인 여부와 콘텐츠 정책은 Google 심사에 따름.
+입력 폼, KPI 카드, 목표/예산 계산 결과, 저장/복제/삭제/비교/다운로드 버튼, 주요 메뉴 및 개인정보처리방침은 제외 권고.
+AdSense 관리 화면의 Page exclusions와 Excluded areas로 기능 페이지/영역을 제외하고 overlay/anchor/vignette/ad intents는 처음에는 끄는 방향으로 검토.
+SPA에서는 이미 실행된 광고 스크립트가 경로 이동 후 남을 수 있으므로 단순 라우트 조건부 로딩으로 제외가 보장되지 않는다. 실제 Auto Ads 설정 및 SPA 이동 검증을 활성화 전에 수행.
+광고 클릭 유도 금지. 360px에서 가로 넘침, 메뉴 가림, 버튼 근접·오클릭 여부를 광고가 실제 승인된 후 다시 검증.
+
+## Vercel 요금제·도메인·계정 점검
+
+프로젝트 ad-lens / team_G55qZtfOQLUyyWrZ2NvslrqB 확인. 기존 운영 URL 유지.
+get_project/get_team/list_teams 응답에 billing plan이 없어 실제 요금제는 미확정. 요금제에 대한 추측 없이 Dashboard > Team > Settings > Billing에서 운영자가 확인해야 한다.
+Vercel 공식 Hobby 정책은 개인·비상업 이용으로 한정. 광고 수익화 전에 상업 사용이 허용되는 플랜/계약인지 확인해야 하며 구매·업그레이드는 수행하지 않음.
+
+Google은 Public Suffix List에 포함된 플랫폼의 서브도메인을 사이트 범주로 안내하며 최신 목록에 vercel.app이 있다. 따라서 ad-lens-alpha.vercel.app은 해당 범주로 볼 근거가 있다. 커스텀 도메인을 무조건 필수라고 결론 내릴 수는 없다.
+다만 Google의 최초 가입 URL 안내와 Sites 추가 UI는 조건/계정에 따라 다를 수 있고, 실제 AdSense 계정 등록 및 승인을 확인하지 못했다. 사이트 심사나 승인 가능성을 보장하지 않는다. 도메인 구매/변경 없음.
+ID 미제공, 사이트 승인 미확인, CMP 미확인, 계약·국외 이전 자료 미제공은 사용자 답변으로 확인됨.
+
+## SEO·크롤러
+
+lang=ko, 확대 제한 제거, 실제 서비스 제목/설명/OG/locale, 적절한 Twitter summary로 Replit 임시 문구 교체.
+기존 SPA 라우팅 유지; /privacy 직접 접근과 새로고침은 기존 fallback 사용.
+robots.txt는 Allow: / 유지. Preview/개발 산출물은 noindex,nofollow로 초안 검색 노출 억제; 승인된 Production에는 해당 제한을 삽입하지 않음.
+Preview의 Vercel 인증은 크롤러에 접근 제한이므로 AdSense 심사 URL로 쓰면 안 됨.
+원본 HTML에 확인 메타가 생성되도록 준비했지만, SPA 본문은 JS 렌더링이므로 실제 Google 심사 크롤링은 계정 확인 단계에서 점검 필요.
+ads.txt는 정적 asset으로 생성하고 Vercel에서 text/plain 명시 및 fallback보다 앞선 규칙 사용.
+
+## 검증
+
+node tests/run.cjs: 기존 122 + 신규 37 = 159 통과.
+node artifacts/adlens/node_modules/typescript/bin/tsc -p artifacts/adlens/tsconfig.json --noEmit: 통과.
+node artifacts/adlens/node_modules/vite/bin/vite.js build --config artifacts/adlens/vite.config.ts: 로컬 Production 최적화 빌드 통과.
+VERCEL_ENV=production 같은 빌드: 의도대로 draft 공개 차단(오류 메시지 확인). 실제 배포 수행 아님.
+tests/browser-privacy.cjs: 7그룹 통과(직접접근/새로고침, 링크, 3개 화면폭, 7개 화면 footer, 데이터 보존, ads.txt/robots, 광고·추적 미실행).
+tests/browser-smoke.cjs: 기존 24그룹 통과.
+tests/browser-input-caret.cjs: 203사례 통과.
+브라우저는 Chrome 격리 프로필 사용. 실제 개인정보/계정 토큰을 테스트 데이터로 쓰지 않음.
+외부 링크 HTTP 확인: Google 파트너 데이터/Vercel/Fonts/개인정보 포털은 200. Google 광고 설정은 자동 요청에서 myaccount.google.com/not-supported로 이동(200)하므로 설정 조작 성공으로 간주하지 않음. optout.aboutads.info는 429 제한으로 실제 선택 해제 동작 미검증. 공식 안내 링크는 유지하며 로그인·지역·브라우저별 동작은 운영자 수동 확인 필요.
+Vercel Preview 결과와 최신 커밋/CI는 PR 본문에 최종 기록. 실제 광고 송출·실제 CMP·실 ID 확인, Safari/Firefox·실제 모바일 키보드는 미검증.
+
+## 근거 자료
+
+- 개인정보보호위원회, 2026 개인정보 처리방침 작성지침(2026.4). 공식 PDF 185페이지를 다운로드하여 관련 작성 원칙/보유/위탁/국외 이전/행태정보/책임자/공개 부분 확인:
+  https://www.privacy.go.kr/front/bbs/bbsView.do?bbsNo=BBSMSTR_000000000049&bbscttNo=20885
+- 블로그는 조사 순서 참고에만 사용, 사실·법적 근거의 우선 출처 아님:
+  https://hoft.tistory.com/entry/vibe-coding-privacy-policy-guide
+- Google AdSense 필수 개인정보 고지:
+  https://support.google.com/adsense/answer/1348695
+- Google Publisher Privacy disclosures:
+  https://support.google.com/publisherpolicies/answer/10437794
+- 사이트 확인 방법(메타/ads.txt/스크립트)과 승인:
+  https://support.google.com/adsense/answer/7584263
+- Google 인증 CMP/TCF:
+  https://support.google.com/adsense/answer/13554116
+- 파트너 사이트 데이터:
+  https://policies.google.com/technologies/partner-sites
+- Auto Ads 설정/영역·페이지 제외:
+  https://support.google.com/adsense/answer/9261307
+- 광고 배치·오클릭 정책:
+  https://support.google.com/adsense/answer/1346295
+- 사이트 등록 범주:
+  https://support.google.com/adsense/answer/12170421
+  https://support.google.com/adsense/answer/2784438
+  https://publicsuffix.org/list/public_suffix_list.dat
+- Vercel Hobby:
+  https://vercel.com/docs/plans/hobby
+- Vercel 개인정보:
+  https://vercel.com/legal/privacy-notice
+- Google Fonts:
+  https://fonts.google.com/faq
+

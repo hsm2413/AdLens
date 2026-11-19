@@ -4,6 +4,7 @@ import { formatNumericInput } from './lib/numeric-safety';
 import { type FormEvent, type ReactNode, useEffect, useMemo, useState } from 'react';
 import { ErrorBoundary } from '@/components/error-boundary';
 import NotFound from '@/pages/not-found';
+import PrivacyPage from '@/pages/privacy';
 import { analyzeGoal, buildExperimentIdea, decisionSummary, type MediaChannel, type ConversionEvent } from '@/lib/decision-engine';
 import { MAX_CAMPAIGN_VALUE, MAX_SIMULATION_MULTIPLIER, MAX_INPUT_DIGITS, limitNumericDigits, numericInputError, simulationBudgetError, percentInputError, isValidNumericInput, isSafeCampaignNumber, formatSafeCount, formatSafeMoney, formatSafePercent, formatFullMoney, formatFullCount, type CampaignNumberKind } from '@/lib/numeric-safety';
 import {
@@ -315,6 +316,7 @@ function Shell({ children }: { children: ReactNode }) {
       <footer className="mx-auto mt-8 flex max-w-7xl flex-col gap-2 border-t border-border px-5 pb-9 pt-6 text-[11px] text-muted-foreground sm:flex-row sm:items-center sm:justify-between lg:px-8">
         <span className="display-font font-bold tracking-[-0.02em] text-foreground">AdLens <span className="font-medium text-muted-foreground">© Marketing performance toolkit</span></span>
         <span>입력 데이터는 현재 브라우저에 보관되며 서버로 전송하지 않습니다.</span>
+        <Link href="/privacy" className="inline-flex min-h-11 shrink-0 items-center font-bold text-primary underline underline-offset-4">개인정보처리방침</Link>
       </footer>
     </div>
   );
@@ -1099,10 +1101,12 @@ function Router({
   simulationBudget: string;
   setSimulationBudget: (next: string) => void;
 }) {
+  const [route] = useLocation();
   return (
-    <Shell><CampaignWorkspace draft={draft} campaign={campaign} setDraft={setDraft} setCampaign={setCampaign} setSimulationBudget={setSimulationBudget} />
+    <Shell>{route !== '/privacy' && <CampaignWorkspace draft={draft} campaign={campaign} setDraft={setDraft} setCampaign={setCampaign} setSimulationBudget={setSimulationBudget} />}
       <Switch>
         <Route path="/" component={HomePage} />
+        <Route path="/privacy" component={PrivacyPage} />
         <Route path="/input">
           <InputPage
             draft={draft}
