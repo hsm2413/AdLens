@@ -27,8 +27,15 @@ const out = process.env.ADLENS_QA_DIR || path.join(require('node:os').tmpdir(), 
     const links = await page.getByTestId('privacy-page').locator('a[href^="https:"]').evaluateAll(els => els.map(x => x.href));
     for (const required of ['https://adssettings.google.com/', 'https://policies.google.com/technologies/partner-sites']) assert.ok(links.includes(required));
     assert.ok(links.some(x => x.includes('bbscttNo=20885') && !x.includes('amp;')));
-    assert.equal(await page.locator('a[href^="mailto:"]').count(), 0);
-    pass('official privacy links and no fabricated contact');
+    assert.equal(await page.locator('#privacy-8 dd').nth(0).innerText(), '개인 운영');
+    assert.equal(await page.locator('#privacy-8 dd').nth(1).innerText(), '황성민');
+    assert.equal(await page.locator('#privacy-8 dd').nth(2).innerText(), '황성민 (운영자)');
+    const email = page.getByRole('link', { name: 'crazy2413@naver.com', exact: true });
+    assert.equal(await email.getAttribute('href'), 'mailto:crazy2413@naver.com');
+    assert.equal(await email.isVisible(), true);
+    // Verify the native mailto link without launching or sending through a user's mail app.
+    assert.equal(await email.evaluate(el => el.tagName), 'A');
+    pass('official privacy links, confirmed operator/officer and mailto contact');
     for (const width of [360, 768, 1280]) {
       await page.setViewportSize({ width, height: 900 });
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));

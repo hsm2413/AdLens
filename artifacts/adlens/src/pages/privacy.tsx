@@ -33,7 +33,7 @@ export default function PrivacyPage() {
     <p className="mt-4 text-sm leading-7 text-muted-foreground">AdLens는 개인이 운영하는 디지털 마케팅 성과 분석 서비스입니다. 광고 성과를 계산하는 브라우저 데이터와 웹사이트 접속 과정에서 외부 서비스가 처리하는 정보를 구분해 안내합니다.</p>
     {draft && <aside data-testid="privacy-draft" className="mt-6 rounded-xl border border-primary/25 bg-primary/5 p-5 text-sm leading-7">
       <strong className="block text-primary">검토용 초안 · 아직 시행되지 않았습니다</strong>
-      운영자명, 보호책임자, 연락처, 시행일과 외부 업체의 계약·보유기간·국외 이전 사항을 확인 중입니다. 확정된 개인정보처리방침이 아니며, 필수 항목 확인 전에는 운영 환경에 공개하지 않습니다. 현재 AdSense 광고는 비활성 상태입니다.
+      운영자명, 보호책임자와 문의 이메일은 확인되었습니다. 시행일과 외부 업체의 계약·보유기간·국외 이전 등 나머지 사항은 확인 중입니다. 확정된 개인정보처리방침이 아니며, 필수 항목 확인 전에는 운영 환경에 공개하지 않습니다. 현재 AdSense 광고는 비활성 상태입니다.
     </aside>}
     <nav aria-label="개인정보처리방침 목차" className="my-7 grid gap-2 rounded-2xl bg-muted p-5 sm:grid-cols-2">
       {sectionTitles.map((title, i) => <a key={title} href={'#privacy-' + (i + 1)} className="min-h-11 py-2 text-sm font-semibold text-primary underline-offset-4 hover:underline">{i + 1}. {title}</a>)}
@@ -80,7 +80,7 @@ export default function PrivacyPage() {
       </Section>
       <Section index={7}>
         <p>이용자는 현재 기기에서 저장 캠페인을 열람·수정·삭제하고 JSON으로 내보낼 수 있습니다. 서버 계정이나 클라우드 동기화가 없으므로 운영자가 이용자의 로컬 데이터를 원격으로 열람·복구할 수 없습니다.</p>
-        <p>개인정보 열람, 정정·삭제, 처리정지, 동의 철회 등 법령상 권리 및 법정대리인의 권리행사 문의는 확정된 아래 연락처를 통해 안내할 예정입니다.</p>
+        <p>개인정보 열람, 정정·삭제, 처리정지, 동의 철회 등 법령상 권리 및 법정대리인의 권리행사는 아래 개인정보 관련 문의 이메일로 문의할 수 있습니다. 세부 처리 절차는 정식 공개 전에 확정합니다.</p>
         <Reviewed text={publication.rightsProcedure} />
         <p><External href="https://www.privacy.go.kr/">개인정보 포털의 권리행사·분쟁조정 안내</External>를 참고할 수 있습니다.</p>
         <p>서비스는 HTTPS로 제공되지만 localStorage는 이 기기·브라우저에 접근할 수 있는 사람에게 노출될 수 있습니다. 공용 기기에서는 사용 후 사이트 데이터를 정리하세요.</p>

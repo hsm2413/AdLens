@@ -17,7 +17,8 @@
 | 요약 복사 | 기기 클립보드 | 앱의 서버 전송 없음; OS/클립보드 동기화 설정 별개 | 이용자·운영체제 관리 | App.tsx, campaign-workspace.tsx |
 | sessionStorage/앱 쿠키 | 활성 앱 경로에서 사용 없음 | 해당 없음 | 해당 없음 | 전체 실행 경로 검색 및 브라우저 검증 |
 | 미사용 sidebar UI 쿠키 코드 | components/ui/sidebar.tsx에 sidebar_state 코드 존재하지만 실제 App에서 import/렌더하지 않음 | 현재 활성 기능으로 기재하지 않음 | 향후 사용 시 재검토 | components/ui/sidebar.tsx |
-| 회원가입/로그인/서버 문의 양식 | 없음 | 없음 | 계정 DB 없음; 문의 이메일 미정 | App.tsx, main.tsx |
+| 회원가입/로그인/서버 문의 양식 | 없음 | 앱의 문의 전송 없음 | 계정 DB 없음. 개인정보 문의는 아래 mailto 링크 이용 | App.tsx, main.tsx |
+| 개인정보 문의 이메일 링크 | crazy2413@naver.com; 클릭 시 이용자의 메일 작성 앱으로 연결 | 이용자가 메일을 보내면 해당 메일 서비스를 통해 전달; 앱이 자동 전송하지 않음 | 문의 메일의 처리 항목·보유/삭제·권리행사 절차는 아직 미확정 | config/publication.json, src/pages/privacy.tsx |
 | Google Fonts (Inter, Noto Sans KR, Space Grotesk) | Google CSS/폰트 서버 요청, 기존 디자인 유지 | IP, URL/브라우저 등 HTTP 요청 정보 처리 가능; 입력 수치를 첨부하지 않음 | Google 실제 정책·설정 확인 필요. 기간/국가 추측 금지 | index.html, src/index.css |
 | Vercel 정적 호스팅/CDN/보안 | HTTP 접속 처리 | IP, URL, 요청 메타정보가 Vercel에 도달; 캠페인 API 없음 | 실제 로그 범위·접근·보유기간·국가·계약 미확인 | vercel.json, Vercel project |
 | Analytics/추적 | Google Analytics, gtag, 앱 방문 추적 API 없음 | 브라우저 테스트에서 광고/GA 요청 없음 | Vercel 계정 설정 전체 보장 아님 | src/main.tsx, App.tsx, index.html |
@@ -28,11 +29,11 @@
 
 ## A단계: 개인정보처리방침 정식 공개 (AdSense 비활성 유지)
 
-config/publication.json은 공개 문구 설정이며 비밀정보 저장 장소가 아니다. 현재 status=draft, reviewed=false, 나머지 필드는 빈 값이다.
+config/publication.json은 공개 문구 설정이며 비밀정보 저장 장소가 아니다. 현재 status=draft, reviewed=false를 유지하며 확정된 운영자·책임자·이메일만 반영했다. 나머지 필드는 빈 값이다.
 다음 사항을 실제 운영 자료로 확인하여 채우고 내용을 다시 검토해야 한다.
 
-- 공개 운영자명: 개인 운영 사실만 확인됨. 실명/사업자명 미정.
-- 보호책임자 성명·직책, 접수 가능한 문의 이메일, 실제 권리행사 절차.
+- 확인 완료(2026-11-19 사용자 확정): 서비스 AdLens, 개인 운영, 운영자 황성민, 개인정보 보호책임자 황성민(직책: 운영자), 문의 이메일 crazy2413@naver.com.
+- 미확정: 실제 권리행사 절차, 문의 메일에서 처리하는 항목·목적·근거·보유/삭제 및 관련 외부 서비스의 처리 관계. 이메일 주소 확정만으로 이를 추측하지 않는다.
 - 시행일: 정식 Production 반영일에 확정. 임시 날짜를 사용하지 않음.
 - 처리 목적별 개인정보 해당 여부와 적법한 처리 근거(processingBasis).
 - 실제 제3자 제공 관계/해당 없음을 확인한 범위(thirdPartyDisclosure).
@@ -44,7 +45,8 @@ config/publication.json은 공개 문구 설정이며 비밀정보 저장 장소
 
 ### A단계 완료·승인 체크리스트
 
-- [ ] 위 운영자·책임자·이메일·시행일과 현재 처리 현황을 사용자가 확정한다.
+- [x] 운영자·보호책임자 성명/직책·문의 이메일을 사용자가 확정했다.
+- [ ] 시행일과 나머지 현재 처리 현황(문의 메일 처리 포함)을 사용자가 확정한다.
 - [ ] 확정된 문구를 config/publication.json 및 본문에 반영하고 초안 표현을 정리한다. 확인되지 않은 법적 관계나 보유기간을 임의로 채우지 않는다.
 - [ ] ADSENSE_MODE=off를 유지한다. Publisher ID, AdSense 승인, CMP 준비는 A단계 공개의 선행조건이 아니다. 광고 확인 메타·seller 항목·광고 요청이 없어야 한다.
 - [ ] VERCEL_ENV=production 빌드, /privacy 직접 접근·새로고침·푸터·모바일·기존 데이터 보존을 검증한다. 현재는 필수 정보 미확정으로 Production 빌드가 차단되는 상태다.
