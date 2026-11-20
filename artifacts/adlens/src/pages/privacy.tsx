@@ -52,7 +52,7 @@ export default function PrivacyPage() {
           <li><strong>광고 예산 계산기:</strong> 별도의 예산 입력은 페이지 실행 메모리에서 처리하며 독립된 저장 항목으로 보관하지 않습니다.</li>
           <li><strong>CSV·JSON:</strong> 다운로드 파일은 기기에 생성됩니다. 복원을 위해 선택한 JSON 파일은 브라우저에서 읽고 검증하며 서버로 업로드하지 않습니다. 복사를 선택하면 결과가 기기 클립보드에 기록됩니다.</li>
         </ul>
-        <p>위 입력·캠페인 데이터를 서버 또는 Google로 보내는 기능은 현재 구현되어 있지 않습니다. 다만 사이트를 열면 브라우저가 Vercel에 페이지·정적 파일을 요청하고, Google Fonts에 글꼴을 요청합니다. 이 요청에는 IP 주소, 요청 주소, 브라우저·기기 관련 HTTP 정보 등이 포함될 수 있습니다. 이는 입력 수치를 서버에 저장하는 것과 다릅니다.</p>
+        <p>위 입력·캠페인 데이터를 서버 또는 Google로 보내는 기능은 현재 구현되어 있지 않습니다. 사이트를 열면 브라우저가 Vercel에 페이지·정적 파일과 자체 호스팅 글꼴을 요청합니다. 이 요청에는 IP 주소, 요청 주소, 브라우저·기기 관련 HTTP 정보 등이 포함될 수 있습니다. 이는 입력 수치를 서버에 저장하는 것과 다릅니다. 글꼴을 불러오기 위해 Google Fonts 서버에 접속하지 않습니다.</p>
         <p>Google Analytics 및 앱 자체의 방문자 추적·광고 스크립트는 현재 사용하지 않습니다.</p>
       </Section>
       <Section index={3}>
@@ -63,12 +63,12 @@ export default function PrivacyPage() {
       </Section>
       <Section index={4}>
         <p>현재 앱에는 입력·캠페인 데이터를 외부 사업자에게 제공하는 전송 기능이 없습니다. 이용자가 다운로드·복사한 결과를 직접 다른 사람에게 전달하는 행위는 이용자가 관리합니다.</p>
-        <p>호스팅·글꼴 요청과 향후 광고 서비스의 처리 관계는 별도로 확인해야 합니다. 아래 미확정 항목을 근거로 모든 외부 처리가 없다고 해석해서는 안 됩니다.</p>
+        <p>호스팅 요청과 향후 광고 서비스의 처리 관계는 별도로 확인해야 합니다. 아래 미확정 항목을 근거로 모든 외부 처리가 없다고 해석해서는 안 됩니다.</p>
         <Reviewed text={publication.thirdPartyDisclosure} />
       </Section>
       <Section index={5}>
         <p><strong>Vercel:</strong> 사이트 호스팅과 콘텐츠 전송에 이용합니다. 접속·보안 관련 정보의 실제 기록 범위, 위탁 관계, 처리 국가와 보유기간은 운영 계정 및 계약 확인이 필요합니다. <External href="https://vercel.com/legal/privacy-notice">Vercel 개인정보 안내</External></p>
-        <p><strong>Google Fonts:</strong> 글꼴을 외부에서 불러옵니다. Google 서버에 대한 요청이 발생하며 브라우저가 IP 주소 및 요청 관련 정보를 전송할 수 있습니다. 글꼴 제공과 광고 개인화는 서로 다른 처리입니다. <External href="https://fonts.google.com/faq">Google Fonts 안내</External></p>
+        <p><strong>자체 호스팅 글꼴:</strong> Noto Sans KR와 Space Grotesk 파일을 사이트와 같은 출처에서 제공합니다. Google Fonts의 외부 CSS와 글꼴 서버를 호출하지 않습니다. 글꼴 파일도 Vercel을 통해 제공되므로 호스팅 관련 처리는 위 안내에 따릅니다.</p>
         <Reviewed text={publication.processors} />
         <p>해당하는 국외 수집·이전의 법적 근거, 항목, 국가, 시기·방법, 수령자와 연락처, 이용 목적·기간, 거부 방법과 효과를 확인하여 공개 전에 확정합니다. 특정 국가·법인 또는 동의·계약 근거를 추측해 기재하지 않습니다.</p>
         <Reviewed text={publication.internationalTransfers} />
@@ -84,6 +84,7 @@ export default function PrivacyPage() {
         <Reviewed text={publication.rightsProcedure} />
         <p><External href="https://www.privacy.go.kr/">개인정보 포털의 권리행사·분쟁조정 안내</External>를 참고할 수 있습니다.</p>
         <p>서비스는 HTTPS로 제공되지만 localStorage는 이 기기·브라우저에 접근할 수 있는 사람에게 노출될 수 있습니다. 공용 기기에서는 사용 후 사이트 데이터를 정리하세요.</p>
+        <p>개인정보 관련 문의를 받는 네이버 메일 계정에는 2단계 인증을 적용했습니다. 이는 문의 처리 목적·보유기간이나 계정 접근자 범위를 확정했다는 의미는 아닙니다.</p>
         <Reviewed text={publication.safetyMeasures} />
       </Section>
       <Section index={8}>

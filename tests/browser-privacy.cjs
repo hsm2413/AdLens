@@ -65,7 +65,8 @@ const out = process.env.ADLENS_QA_DIR || path.join(require('node:os').tmpdir(), 
     const robots = await page.request.get(url + '/robots.txt'); assert.match(await robots.text(), /Allow: \//);
     pass('ads.txt plain text comment only; robots accessible');
     assert.equal(await page.locator('script[src*="adsbygoogle"]').count(), 0);
-    assert.deepEqual(requests.filter(r => /googlesyndication|doubleclick|google-analytics|fundingchoices/.test(r.host)), []);
+    assert.deepEqual(requests.filter(r => /fonts\.(googleapis|gstatic)\.com|googlesyndication|doubleclick|google-analytics|fundingchoices/.test(r.host)), []);
+    assert.ok(await page.getByText('개인정보 관련 문의를 받는 네이버 메일 계정에는 2단계 인증을 적용했습니다.', { exact: false }).count());
     assert.deepEqual(errors, []);
     pass('no ads/analytics/CMP network calls or browser errors');
   } catch (e) { await page.screenshot({ path: path.join(out, 'failure.png'), fullPage: true }); throw e; }

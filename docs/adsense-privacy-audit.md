@@ -1,6 +1,6 @@
 # AdLens 개인정보·광고 준비 조사 및 운영자 체크리스트
 
-조사일: 2026-11-19 (Asia/Seoul)
+조사일: 2026-11-19 / 글꼴·메일 운영 확인 갱신: 2026-11-20 (Asia/Seoul)
 기준 main/Production: b79e440eb1c40626e21266864172cfbbed0587fc (v1.3.0)
 개발 브랜치: feature/adsense-privacy. 이번 작업은 Preview 한정. 계정 가입, 심사 신청, 광고 송출, 요금제/도메인 변경 없음.
 
@@ -19,7 +19,7 @@
 | 미사용 sidebar UI 쿠키 코드 | components/ui/sidebar.tsx에 sidebar_state 코드 존재하지만 실제 App에서 import/렌더하지 않음 | 현재 활성 기능으로 기재하지 않음 | 향후 사용 시 재검토 | components/ui/sidebar.tsx |
 | 회원가입/로그인/서버 문의 양식 | 없음 | 앱의 문의 전송 없음 | 계정 DB 없음. 개인정보 문의는 아래 mailto 링크 이용 | App.tsx, main.tsx |
 | 개인정보 문의 이메일 링크 | crazy2413@naver.com; 클릭 시 이용자의 메일 작성 앱으로 연결 | 이용자가 메일을 보내면 해당 메일 서비스를 통해 전달; 앱이 자동 전송하지 않음 | 문의 메일의 처리 항목·보유/삭제·권리행사 절차는 아직 미확정 | config/publication.json, src/pages/privacy.tsx |
-| Google Fonts (Inter, Noto Sans KR, Space Grotesk) | Google CSS/폰트 서버 요청, 기존 디자인 유지 | IP, URL/브라우저 등 HTTP 요청 정보 처리 가능; 입력 수치를 첨부하지 않음 | Google 실제 정책·설정 확인 필요. 기간/국가 추측 금지 | index.html, src/index.css |
+| 자체 호스팅 글꼴 (Noto Sans KR, Space Grotesk) | 공식 WOFF2를 같은 출처의 /fonts/에서 제공; 미사용 Inter 제거 | Google Fonts 요청 없음. Vercel 페이지·정적 파일 요청은 유지 | 글꼴 캐시는 브라우저 정책에 따름; Vercel 로그 보유기간은 미확정 | src/fonts.css, public/fonts/, index.html, src/index.css |
 | Vercel 정적 호스팅/CDN/보안 | HTTP 접속 처리 | IP, URL, 요청 메타정보가 Vercel에 도달; 캠페인 API 없음 | 실제 로그 범위·접근·보유기간·국가·계약 미확인 | vercel.json, Vercel project |
 | Analytics/추적 | Google Analytics, gtag, 앱 방문 추적 API 없음 | 브라우저 테스트에서 광고/GA 요청 없음 | Vercel 계정 설정 전체 보장 아님 | src/main.tsx, App.tsx, index.html |
 | 개발 진단 WebSocket 래퍼 | DEV에서만 개발 연결 로그를 관찰; 광고 데이터 API 아님 | Vite 개발 HMR과 구분 | Production 경로 비활성 | src/App.tsx |
@@ -33,6 +33,8 @@ config/publication.json은 공개 문구 설정이며 비밀정보 저장 장소
 다음 사항을 실제 운영 자료로 확인하여 채우고 내용을 다시 검토해야 한다.
 
 - 확인 완료(2026-11-19 사용자 확정): 서비스 AdLens, 개인 운영, 운영자 황성민, 개인정보 보호책임자 황성민(직책: 운영자), 문의 이메일 crazy2413@naver.com.
+- 확인 완료(2026-11-20 사용자 확정): 문의용 네이버 계정 2단계 인증 설정 완료. 문의 메일 자동 전달 미사용, PC 다운로드 하지 않음, 별도 메일 백업 미사용. 계정에 운영자만 접근한다거나 메일 제공업체 내부 사본·모든 사본이 없다는 뜻으로 확대 해석하지 않는다.
+- 문의 목적·처리근거·메일 보유기간·권리행사 세부 절차는 여전히 미확정이다. 자동 전달·다운로드·별도 백업 미사용은 내부 조사에만 기록하고, 공개 초안에는 확인된 2단계 인증 적용 사실만 반영한다. safetyMeasures 설정 전체를 승인된 것으로 채우지 않는다.
 - 미확정: 실제 권리행사 절차, 문의 메일에서 처리하는 항목·목적·근거·보유/삭제 및 관련 외부 서비스의 처리 관계. 이메일 주소 확정만으로 이를 추측하지 않는다.
 - 시행일: 정식 Production 반영일에 확정. 임시 날짜를 사용하지 않음.
 - 처리 목적별 개인정보 해당 여부와 적법한 처리 근거(processingBasis).
@@ -41,7 +43,7 @@ config/publication.json은 공개 문구 설정이며 비밀정보 저장 장소
 - 국외 직접 수집/이전 여부, 법적 근거, 항목, 모든 해당 국가, 시기·방법, 수령자 법인·연락처, 목적·기간, 거부 절차·효과(internationalTransfers).
 - 실제 시행 중인 안전조치(safetyMeasures); 구현하지 않은 암호화·접근통제 정책을 기재하지 않음.
 - 계정 운영/문의가 추가되면 항목·보유기간·처리근거를 다시 조사.
-- published/reviewed는 법률 준수 자동 인증이 아니다. 본문에 남은 초안 표현과 현재 호스팅·글꼴 서비스의 계약 사항까지 실질 검토 후 별도 사용자 승인 필요. 미활성 광고는 향후 도입 안내로 구분하고 실제 광고 제공업체 목록은 B단계에서 확정한다.
+- published/reviewed는 법률 준수 자동 인증이 아니다. 본문에 남은 초안 표현과 현재 호스팅·문의 메일 서비스의 처리 관계까지 실질 검토 후 별도 사용자 승인 필요. 자체 호스팅 전환으로 Google Fonts 외부 요청은 제거했지만 Vercel 관련 확인 의무가 없어지는 것은 아니다. 미활성 광고는 향후 도입 안내로 구분하고 실제 광고 제공업체 목록은 B단계에서 확정한다.
 
 ### A단계 완료·승인 체크리스트
 
