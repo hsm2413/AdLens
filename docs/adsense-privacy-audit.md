@@ -18,7 +18,7 @@
 | sessionStorage/앱 쿠키 | 활성 앱 경로에서 사용 없음 | 해당 없음 | 해당 없음 | 전체 실행 경로 검색 및 브라우저 검증 |
 | 미사용 sidebar UI 쿠키 코드 | components/ui/sidebar.tsx에 sidebar_state 코드 존재하지만 실제 App에서 import/렌더하지 않음 | 현재 활성 기능으로 기재하지 않음 | 향후 사용 시 재검토 | components/ui/sidebar.tsx |
 | 회원가입/로그인/서버 문의 양식 | 없음 | 앱의 문의 전송 없음 | 계정 DB 없음. 개인정보 문의는 아래 mailto 링크 이용 | App.tsx, main.tsx |
-| 개인정보 문의 이메일 링크 | crazy2413@naver.com; 클릭 시 이용자의 메일 작성 앱으로 연결 | 이용자가 메일을 보내면 해당 메일 서비스를 통해 전달; 앱이 자동 전송하지 않음 | 문의 메일의 처리 항목·보유/삭제·권리행사 절차는 아직 미확정 | config/publication.json, src/pages/privacy.tsx |
+| 개인정보·서비스 문의 이메일 | crazy2413@naver.com; 권리행사·기능 오류/기술 문의 접수·회신. 회신 주소·내용·자발적 첨부·필요한 최소 확인정보 | 이용자가 실제 메일을 보내면 메일 서비스를 통해 전달; 앱 자동 전송/업로드 없음 | 처리에 필요한 범위에서 보유, 목적 달성 후 지체 없이 삭제. 적법한 보존 예외는 별도 검토. 업체 자체 기록과 구분 | src/pages/privacy.tsx, docs/inquiry-operations.md |
 | 자체 호스팅 글꼴 (Noto Sans KR, Space Grotesk) | 공식 WOFF2를 같은 출처의 /fonts/에서 제공; 미사용 Inter 제거 | Google Fonts 요청 없음. Vercel 페이지·정적 파일 요청은 유지 | 글꼴 캐시는 브라우저 정책에 따름; Vercel 로그 보유기간은 미확정 | src/fonts.css, public/fonts/, index.html, src/index.css |
 | Vercel 정적 호스팅/CDN/보안 | HTTP 접속 처리 | IP, URL, 요청 메타정보가 Vercel에 도달; 캠페인 API 없음 | 실제 로그 범위·접근·보유기간·국가·계약 미확인 | vercel.json, Vercel project |
 | Analytics/추적 | Google Analytics, gtag, 앱 방문 추적 API 없음 | 브라우저 테스트에서 광고/GA 요청 없음 | Vercel 계정 설정 전체 보장 아님 | src/main.tsx, App.tsx, index.html |
@@ -34,8 +34,10 @@ config/publication.json은 공개 문구 설정이며 비밀정보 저장 장소
 
 - 확인 완료(2026-11-19 사용자 확정): 서비스 AdLens, 개인 운영, 운영자 황성민, 개인정보 보호책임자 황성민(직책: 운영자), 문의 이메일 crazy2413@naver.com.
 - 확인 완료(2026-11-20 사용자 확정): 문의용 네이버 계정 2단계 인증 설정 완료. 문의 메일 자동 전달 미사용, PC 다운로드 하지 않음, 별도 메일 백업 미사용. 계정에 운영자만 접근한다거나 메일 제공업체 내부 사본·모든 사본이 없다는 뜻으로 확대 해석하지 않는다.
-- 문의 목적·처리근거·메일 보유기간·권리행사 세부 절차는 여전히 미확정이다. 자동 전달·다운로드·별도 백업 미사용은 내부 조사에만 기록하고, 공개 초안에는 확인된 2단계 인증 적용 사실만 반영한다. safetyMeasures 설정 전체를 승인된 것으로 채우지 않는다.
-- 미확정: 실제 권리행사 절차, 문의 메일에서 처리하는 항목·목적·근거·보유/삭제 및 관련 외부 서비스의 처리 관계. 이메일 주소 확정만으로 이를 추측하지 않는다.
+- 추가 확정(2026-11-20): 권리행사 및 서비스 오류/기술 문의 접수 목적, 최소 처리 항목, 필요 범위 보유·목적 달성 후 지체 없는 삭제, 받은/보낸편지함·휴지통·실제 관리 사본 삭제 범위. 세부 운영 절차와 담당자 체크리스트는 [inquiry-operations.md](inquiry-operations.md)에 작성했다. 광고 대행/마케팅 상담/영업 별도 접수 기능 없음.
+- 2단계 인증·자동 전달/PC 다운로드/별도 백업 미사용을 확인된 범위에서 초안과 내부 문서에 반영했다. 운영자 단독 접근·업체 내부 사본 부재·미확인 암호화/감사를 주장하지 않는다.
+- 미확정: 목적별 법적 처리근거의 최종 적용, 외부 서비스 처리 관계/업체 자체 보유기간, 실제 예외 보존 근거. 운영 정책 승인과 법적 근거 확정을 구분한다. publication.json의 전체 공개 승인용 필드는 임의로 채우지 않으며 status=draft, reviewed=false 유지.
+- Vercel Compliance 문의 접수 상태(사용자 제공): th_01M7VX0PAQ4E7GXX9NSD0CZDCF. 구체적 공식 답변 미수신. Hobby DPA/위탁·제3자 제공/로그 전체 기간/국가·수령자/국외 이전 근거는 미확정 유지. 네이버 메일 계약상 관계 및 자체 기록 보유기간도 미확정.
 - 시행일: 정식 Production 반영일에 확정. 임시 날짜를 사용하지 않음.
 - 처리 목적별 개인정보 해당 여부와 적법한 처리 근거(processingBasis).
 - 실제 제3자 제공 관계/해당 없음을 확인한 범위(thirdPartyDisclosure).
@@ -117,6 +119,15 @@ Preview의 Vercel 인증은 크롤러에 접근 제한이므로 AdSense 심사 U
 ads.txt는 정적 asset으로 생성하고 Vercel에서 text/plain 명시 및 fallback보다 앞선 규칙 사용.
 
 ## 검증
+
+### 문의 운영 정책 반영 재개 (2026-11-21)
+
+중단 전 privacy.tsx, inquiry-operations.md, 본 조사 문서, browser-privacy.cjs의 4개 변경을 보존하여 재개했다. 원격 기준 e714e661aa3326a99fa3aad7afcef8340815cfe2 및 기존 Draft PR #5 확인.
+이전 브라우저 실행은 사용량 제한으로 자동 승인 검토를 완료하지 못하여 실행되지 않았다. 명령 형식/보안상 위험 판정이 아니었다. 이번에는 정상 승인 절차를 거쳐 각 브라우저 테스트를 별도 명령으로 실행했으며 승인 검토를 우회하지 않았다.
+자동 164개, TypeScript noEmit, Vite 최적화 빌드 통과. 로컬 정적 빌드의 개인정보 8그룹(문의 운영 정책 검증 추가), 기존 기능 24그룹, 커서 203사례, 글꼴/반응형 24화면 통과. localStorage 보존, mailto, Google Fonts/광고/GA 요청 부재 확인. 최신 Preview 및 GitHub Checks 결과는 PR 본문에 기록한다.
+실제 메일 발송·삭제, OS 메일 앱 실행, 실제 모바일 기기/Safari/Firefox 테스트는 수행하지 않았다. draft/reviewed:false 및 미확정 설정 필드를 그대로 유지한다.
+
+### 이전 구현 검증 기록
 
 node tests/run.cjs: 기존 122 + 신규 37 = 159 통과.
 node artifacts/adlens/node_modules/typescript/bin/tsc -p artifacts/adlens/tsconfig.json --noEmit: 통과.
