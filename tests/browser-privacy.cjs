@@ -32,7 +32,7 @@ const out = process.env.ADLENS_QA_DIR || path.join(require('node:os').tmpdir(), 
     assert.equal(await page.locator('#privacy-10 dd').nth(0).innerText(), '개인 운영');
     assert.equal(await page.locator('#privacy-10 dd').nth(1).innerText(), '황성민');
     assert.equal(await page.locator('#privacy-10 dd').nth(2).innerText(), '황성민 (운영자)');
-    const email = page.getByRole('link', { name: 'crazy2413@naver.com', exact: true });
+    const email = page.getByTestId('privacy-page').getByRole('link', { name: 'crazy2413@naver.com', exact: true });
     assert.equal(await email.getAttribute('href'), 'mailto:crazy2413@naver.com');
     assert.equal(await email.isVisible(), true);
     assert.ok(await page.getByRole('heading', { name: '9. 개인정보의 안전성 확보 조치' }).count());
