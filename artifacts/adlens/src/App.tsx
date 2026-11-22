@@ -5,6 +5,7 @@ import { type FormEvent, type ReactNode, useEffect, useMemo, useState } from 're
 import { ErrorBoundary } from '@/components/error-boundary';
 import NotFound from '@/pages/not-found';
 import PrivacyPage from '@/pages/privacy';
+import publication from '../config/publication.json';
 import { analyzeGoal, buildExperimentIdea, decisionSummary, type MediaChannel, type ConversionEvent } from '@/lib/decision-engine';
 import { MAX_CAMPAIGN_VALUE, MAX_SIMULATION_MULTIPLIER, MAX_INPUT_DIGITS, limitNumericDigits, numericInputError, simulationBudgetError, percentInputError, isValidNumericInput, isSafeCampaignNumber, formatSafeCount, formatSafeMoney, formatSafePercent, formatFullMoney, formatFullCount, type CampaignNumberKind } from '@/lib/numeric-safety';
 import {
@@ -313,10 +314,18 @@ function Shell({ children }: { children: ReactNode }) {
         </nav>
       </header>
       <main>{children}</main>
-      <footer className="mx-auto mt-8 flex max-w-7xl flex-col gap-2 border-t border-border px-5 pb-9 pt-6 text-[11px] text-muted-foreground sm:flex-row sm:items-center sm:justify-between lg:px-8">
-        <span className="display-font font-bold tracking-[-0.02em] text-foreground">AdLens <span className="font-medium text-muted-foreground">© Marketing performance toolkit</span></span>
-        <span>입력 데이터는 현재 브라우저에 보관되며 서버로 전송하지 않습니다.</span>
-        <Link href="/privacy" className="inline-flex min-h-11 shrink-0 items-center font-bold text-primary underline underline-offset-4">개인정보처리방침</Link>
+      <footer className="mx-auto mt-8 flex max-w-7xl flex-col gap-3 border-t border-border px-5 pb-9 pt-6 text-[11px] text-muted-foreground sm:flex-row sm:flex-wrap sm:items-center sm:justify-between lg:px-8">
+        <div className="flex min-w-0 flex-col gap-1">
+          <span className="display-font font-bold tracking-[-0.02em] text-foreground">AdLens <span className="font-medium text-muted-foreground">© Marketing performance toolkit</span></span>
+          <span>입력 데이터는 현재 브라우저에 보관되며 서버로 전송하지 않습니다.</span>
+        </div>
+        <div className="flex flex-wrap items-center justify-end gap-x-5 gap-y-1 self-end sm:ml-auto" aria-label="서비스 안내">
+          <Link href="/privacy" data-testid="footer-privacy-link" className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4 hover:text-foreground focus-visible:rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">개인정보처리방침</Link>
+          <span className="inline-flex min-h-11 items-center gap-1">
+            <span>문의</span>
+            <a href={'mailto:' + publication.contactEmail} data-testid="footer-contact-link" className="break-all font-semibold text-primary underline underline-offset-4 hover:text-foreground focus-visible:rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">{publication.contactEmail}</a>
+          </span>
+        </div>
       </footer>
     </div>
   );
