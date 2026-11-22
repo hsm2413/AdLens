@@ -25,14 +25,18 @@ const out = process.env.ADLENS_QA_DIR || path.join(require('node:os').tmpdir(), 
     await page.reload(); await page.getByTestId('privacy-page').waitFor();
     pass('direct URL, reload, draft indicator and noindex');
     const links = await page.getByTestId('privacy-page').locator('a[href^="https:"]').evaluateAll(els => els.map(x => x.href));
-    for (const required of ['https://adssettings.google.com/', 'https://policies.google.com/technologies/partner-sites']) assert.ok(links.includes(required));
+    for (const required of ['https://vercel.com/legal/privacy-notice', 'https://privacy.kisa.or.kr/']) assert.ok(links.includes(required));
     assert.ok(links.some(x => x.includes('bbscttNo=20885') && !x.includes('amp;')));
-    assert.equal(await page.locator('#privacy-8 dd').nth(0).innerText(), '개인 운영');
-    assert.equal(await page.locator('#privacy-8 dd').nth(1).innerText(), '황성민');
-    assert.equal(await page.locator('#privacy-8 dd').nth(2).innerText(), '황성민 (운영자)');
+    assert.equal(await page.locator('nav[aria-label="개인정보처리방침 목차"] a').count(), 12);
+    assert.equal(await page.locator('section[id^="privacy-"]').count(), 12);
+    assert.equal(await page.locator('#privacy-10 dd').nth(0).innerText(), '개인 운영');
+    assert.equal(await page.locator('#privacy-10 dd').nth(1).innerText(), '황성민');
+    assert.equal(await page.locator('#privacy-10 dd').nth(2).innerText(), '황성민 (운영자)');
     const email = page.getByRole('link', { name: 'crazy2413@naver.com', exact: true });
     assert.equal(await email.getAttribute('href'), 'mailto:crazy2413@naver.com');
     assert.equal(await email.isVisible(), true);
+    assert.ok(await page.getByRole('heading', { name: '9. 개인정보의 안전성 확보 조치' }).count());
+    assert.ok(await page.getByRole('heading', { name: '11. 권익침해 구제 방법' }).count());
     // Verify the native mailto link without launching or sending through a user's mail app.
     assert.equal(await email.evaluate(el => el.tagName), 'A');
     pass('official privacy links, confirmed operator/officer and mailto contact');
@@ -48,6 +52,7 @@ const out = process.env.ADLENS_QA_DIR || path.join(require('node:os').tmpdir(), 
     assert.match(policy, /목적별 법적 처리근거는 별도로 검토 중/);
     assert.match(policy, /일반 기능 오류 문의에 위 권리행사 기한을 일괄 적용하지 않습니다/);
     assert.match(policy, /자동 전달하지 않으며.*별도로 다운로드하거나 별도 백업을 사용하지 않습니다/);
+    assert.doesNotMatch(policy, /AdSense|향후 광고|맞춤형 광고 쿠키|CMP/);
     assert.doesNotMatch(policy, /세부 처리 절차는 정식 공개 전에 확정합니다/);
     pass('approved inquiry purpose, minimum data, retention/deletion, manual rights procedure and unresolved legal basis');
     for (const width of [360, 768, 1280]) {
@@ -59,13 +64,23 @@ const out = process.env.ADLENS_QA_DIR || path.join(require('node:os').tmpdir(), 
       await page.screenshot({ path: path.join(out, 'privacy-' + width + '.png'), fullPage: true });
     }
     pass('360/768/1280 privacy layout');
-    for (const route of ['/', '/input', '/dashboard', '/diagnosis', '/simulation', '/campaigns', '/compare']) {
+    for (const route of ['/', '/input', '/dashboard', '/diagnosis', '/simulation', '/campaigns', '/compare', '/privacy']) {
       await page.goto(url + route);
       const footer = page.locator('footer').getByRole('link', { name: '개인정보처리방침', exact: true });
+      const contact = page.getByTestId('footer-contact-link');
+      assert.equal(await contact.getAttribute('href'), 'mailto:crazy2413@naver.com');
+      assert.equal(await contact.innerText(), 'crazy2413@naver.com');
+      assert.ok(await contact.isVisible());
+      for (const width of [360, 768, 1280]) {
+        await page.setViewportSize({ width, height: 900 });
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+        assert.ok(await contact.isVisible());
+      }
+      await page.setViewportSize({ width: 1280, height: 900 });
       await footer.click(); await page.getByTestId('privacy-page').waitFor();
       assert.equal(new URL(page.url()).pathname, '/privacy');
     }
-    pass('footer from all seven main screens');
+    pass('footer privacy and mailto links from all eight routes; responsive widths');
     await page.goto(url + '/input'); await page.getByTestId('button-fill-sample').click(); await page.getByTestId('button-submit-analysis').click();
     const before = await page.evaluate(() => ({ ...localStorage }));
     await page.goto(url + '/privacy'); await page.getByTestId('privacy-page').waitFor();
