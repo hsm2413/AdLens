@@ -55,6 +55,11 @@ const out = process.env.ADLENS_QA_DIR || path.join(require('node:os').tmpdir(), 
     assert.equal(await page.getByTestId('inquiry-procedure').locator('li').count(), 5);
     assert.equal(await page.getByTestId('inquiry-deadlines').locator('li').count(), 4);
     const policy = await page.getByTestId('privacy-page').innerText();
+    // The policy generator's generic terms must not override AdLens's real operation.
+    assert.match(await page.locator('#privacy-2').innerText(), /광고·홍보 메시지 발송에 사용하지 않습니다/);
+    assert.match(await page.locator('#privacy-4').innerText(), /집계한 분석 데이터를 외부 분석업체에 정기 전송하는 기능도 없습니다/);
+    assert.match(await page.locator('#privacy-6').innerText(), /광고·방문자 분석을 위한 자체 쿠키, SDK, 픽셀은 사용하지 않으며/);
+    assert.doesNotMatch(policy, /12개월|24개월|Standard Contractual Clauses|SCCs|under years of age|California resident/);
     assert.match(policy, /localStorage를 원격으로 열람·수정·삭제·복구할 수 없습니다/);
     assert.match(policy, /목적별 법적 처리근거는 별도로 검토 중/);
     assert.match(policy, /일반 기능 오류 문의에 위 권리행사 기한을 일괄 적용하지 않습니다/);
