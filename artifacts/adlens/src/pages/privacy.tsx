@@ -69,7 +69,7 @@ export default function PrivacyPage() {
       </Section>
       <Section index={2}>
         <p><strong>서비스 기능:</strong> 브라우저에서 KPI 분석·성과 진단, 광고 예산 계산기, 캠페인 저장·수정·삭제·비교, 파일 백업을 제공합니다. 기능 사용에 이름·이메일·전화번호를 요구하지 않습니다.</p>
-        <p data-testid="inquiry-purpose">이메일로 개인정보 열람·정정·삭제·처리정지 등 권리행사 요청과 AdLens 기능 오류·기술적 문제에 관한 문의를 접수하고 회신합니다. 광고 대행·마케팅 상담·영업 목적 문의를 위한 별도 접수 기능은 운영하지 않습니다.</p>
+        <p data-testid="inquiry-purpose">이메일로 개인정보 열람·정정·삭제·처리정지 등 권리행사 요청과 AdLens 기능 오류·기술적 문제에 관한 문의를 접수하고 회신합니다. 받은 이메일 주소와 문의 내용은 해당 문의 처리에 사용하며, 광고·홍보 메시지 발송에 사용하지 않습니다. 광고 대행·마케팅 상담·영업 목적 문의를 위한 별도 접수 기능은 운영하지 않습니다.</p>
         {draft && <p>문의 운영 정책은 확정되었으나, 권리행사 요청과 서비스 오류 문의의 목적별 법적 처리근거는 별도로 검토 중입니다. 이메일 발송 자체를 모든 개인정보 처리에 대한 동의로 간주하지 않습니다.</p>}
         <p><strong>사이트 제공·보안:</strong> Vercel을 통해 사이트와 파일을 제공합니다. 접속·보안 정보의 구체적인 처리 범위는 제5항과 같이 확인 중입니다.</p>
         <Reviewed text={publication.processingBasis} />
@@ -83,7 +83,7 @@ export default function PrivacyPage() {
         <Reviewed text={publication.providerRetention} />
       </Section>
       <Section index={4}>
-        <p>AdLens는 광고·캠페인 데이터를 판매하거나 외부로 전송하지 않습니다. 다운로드·복사한 결과를 다른 사람에게 전달할지는 이용자가 결정합니다.</p>
+        <p>AdLens는 광고·캠페인 데이터를 판매하거나 외부로 전송하지 않습니다. 이용자 행동을 집계한 분석 데이터를 외부 분석업체에 정기 전송하는 기능도 없습니다. 다운로드·복사한 결과를 다른 사람에게 전달할지는 이용자가 결정합니다.</p>
         <p data-testid="hosting-data-flow">사이트에 접속하면 Vercel이 접속정보를, 문의 메일을 보내면 네이버가 메일 정보를 처리할 수 있습니다. 이는 앱의 광고·캠페인 데이터 전송과 별개입니다. 각 처리의 위탁·제3자 제공 관계는 확인 중입니다(제5항). 제3자 제공이 전혀 없거나 모든 외부 처리가 위탁이라고 확정하지 않습니다.</p>
         <Reviewed text={publication.thirdPartyDisclosure} />
       </Section>
@@ -98,7 +98,7 @@ export default function PrivacyPage() {
         <Reviewed text={publication.internationalTransfers} />
       </Section>
       <Section index={6}>
-        <p>AdLens는 데이터 유지를 위해 localStorage를 사용합니다. sessionStorage나 앱 자체 쿠키는 설정하지 않습니다. localStorage는 서버 요청에 자동 첨부되는 쿠키와 다릅니다. 호스팅 보안·외부 서비스의 저장 동작은 해당 설정에 따라 달라질 수 있습니다.</p>
+        <p>AdLens는 데이터 유지를 위해 브라우저 저장소(localStorage)를 사용합니다. 광고·방문자 분석을 위한 자체 쿠키, SDK, 픽셀은 사용하지 않으며 sessionStorage나 앱 자체 쿠키도 설정하지 않습니다. localStorage는 서버 요청에 자동 첨부되는 쿠키와 다릅니다. 호스팅 보안·외부 서비스의 저장 동작은 해당 설정에 따라 달라질 수 있습니다.</p>
         <p>Chrome·Edge에서는 설정의 개인정보/사이트 데이터에서, Safari에서는 개인정보 보호/웹사이트 데이터 관리에서 저장 데이터와 쿠키를 확인·삭제하거나 차단할 수 있습니다. 메뉴명은 버전에 따라 달라질 수 있습니다. 저장을 차단하면 새로고침 이후 데이터 유지가 제한될 수 있습니다.</p>
         <p>쿠키 차단만으로 이미 저장된 localStorage가 모두 삭제되는 것은 아닙니다. 전체 삭제 시 사이트 데이터 항목도 확인하세요.</p>
       </Section>
@@ -157,7 +157,7 @@ export default function PrivacyPage() {
       <Section index={12}>
         <p>시행일: <strong>{publication.effectiveDate || '미정 · 정식 Production 반영 시 확정'}</strong></p>
         <p>처리 목적·항목·외부 서비스 등이 변경되면 시행 전에 내용을 검토하고 이 페이지에 시행일과 변경 내용을 안내합니다. 법령상 별도 동의나 안내가 필요한 변경은 해당 절차를 이행한 후 적용해야 합니다.</p>
-        <p>이 초안은 실제 앱 코드 및 <External href="https://www.privacy.go.kr/front/bbs/bbsView.do?bbsNo=BBSMSTR_000000000049&amp;bbscttNo=20885">개인정보보호위원회 2026 개인정보 처리방침 작성지침</External>을 참고해 작성했습니다.</p>
+        {draft && <p>이 초안은 실제 앱 코드 및 <External href="https://www.privacy.go.kr/front/bbs/bbsView.do?bbsNo=BBSMSTR_000000000049&amp;bbscttNo=20885">개인정보보호위원회 2026 개인정보 처리방침 작성지침</External>을 참고해 작성했습니다.</p>}
       </Section>
     </div>
     <Link href="/" className="mt-8 inline-flex min-h-11 items-center rounded-lg border border-border bg-white px-4 text-sm font-bold text-primary">AdLens 홈으로</Link>
