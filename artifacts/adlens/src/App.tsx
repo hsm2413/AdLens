@@ -320,8 +320,8 @@ function Shell({ children }: { children: ReactNode }) {
           <p className="leading-6">입력 데이터는 현재 브라우저에 보관되며 서버로 전송하지 않습니다.</p>
         </div>
         <nav aria-label="서비스 안내 및 문의" className="flex min-w-0 flex-col items-end gap-x-6 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end lg:shrink-0">
-          <Link href="/privacy" className="inline-flex min-h-11 items-center rounded-sm font-semibold text-muted-foreground underline-offset-4 hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">개인정보처리방침</Link>
-          {publication.contactEmail && <span className="inline-flex min-h-11 max-w-full items-center gap-1.5"><span>문의</span><a href={'mailto:' + publication.contactEmail} className="min-w-0 break-all rounded-sm py-3 text-muted-foreground underline-offset-4 hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">{publication.contactEmail}</a></span>}
+          <Link href="/privacy" data-testid="footer-privacy-link" className="inline-flex min-h-11 items-center rounded-sm font-semibold text-muted-foreground underline-offset-4 hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">개인정보처리방침</Link>
+          {publication.contactEmail && <span className="inline-flex min-h-11 max-w-full items-center gap-1.5"><span>문의</span><a href={'mailto:' + publication.contactEmail} data-testid="footer-contact-link" className="min-w-0 break-all rounded-sm py-3 text-muted-foreground underline-offset-4 hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">{publication.contactEmail}</a></span>}
         </nav>
       </footer>
     </div>

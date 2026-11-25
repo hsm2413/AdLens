@@ -119,8 +119,9 @@ export default function PrivacyPage() {
         <p>외부 서비스가 보관하는 로그 등의 파기 절차는 확인된 계약·보유기간 및 해당 사업자의 권리행사 절차에 따라 확정해야 합니다.</p>
       </Section>
       <Section index={9}>
-        <p>서비스는 HTTPS로 제공되지만 localStorage는 이 기기·브라우저에 접근할 수 있는 사람에게 노출될 수 있습니다. 공용 기기에서는 사용 후 사이트 데이터를 정리하세요.</p>
+        <p>서비스는 HTTPS로 제공되지만 localStorage 자체를 별도로 암호화하지는 않습니다. 기기·브라우저에 접근할 수 있는 사람에게 저장 데이터가 노출될 수 있으므로 공용 기기에서는 사용 후 사이트 데이터를 정리하세요.</p>
         <p>개인정보 관련 문의를 받는 네이버 메일 계정에는 2단계 인증을 적용했습니다. 문의 메일을 다른 주소로 자동 전달하지 않으며, PC에 별도로 다운로드하거나 별도 백업을 사용하지 않습니다. 이 안내는 계정 접근자 범위나 제공업체 내부 사본의 부재를 보장하지 않습니다.</p>
+        <p>JSON 백업을 가져올 때 파일의 크기·구조와 데이터 값 등을 검증합니다. 캠페인 분석 데이터는 별도 서버 데이터베이스에 저장하지 않습니다.</p>
         <Reviewed text={publication.safetyMeasures} />
       </Section>
       <Section index={10}>
@@ -135,8 +136,10 @@ export default function PrivacyPage() {
       <Section index={11}>
         <p>개인정보 침해에 관한 상담·신고 또는 분쟁조정이 필요한 경우 아래 공식 안내를 이용할 수 있습니다.</p>
         <ul className="list-disc space-y-2 pl-5">
-          <li><External href="https://privacy.kisa.or.kr/">개인정보침해 신고센터</External>: 개인정보 침해 상담·신고 안내</li>
-          <li><External href="https://www.kopico.go.kr/">개인정보 분쟁조정위원회</External>: 개인정보 분쟁조정 안내</li>
+          <li>개인정보분쟁조정위원회 · 1833-6972 · <External href="https://www.kopico.go.kr/">www.kopico.go.kr</External></li>
+          <li>개인정보침해신고센터 · 118 · <External href="https://privacy.kisa.or.kr/">privacy.kisa.or.kr</External></li>
+          <li>대검찰청 · 1301 · <External href="https://www.spo.go.kr/">www.spo.go.kr</External></li>
+          <li>경찰청 사이버범죄 신고시스템 · 182 · <External href="https://ecrm.police.go.kr/">ecrm.police.go.kr</External></li>
           <li><External href="https://www.privacy.go.kr/">개인정보 포털</External>: 개인정보 권리행사·보호 안내</li>
         </ul>
         <p>AdLens가 보유한 문의정보에 관한 요청은 제10항의 문의처로 접수할 수 있습니다. 네이버가 자체 관리하는 계정·서비스 기록은 네이버의 공식 권리행사 절차로 확인해야 하며, 운영자가 업체 내부 자료를 직접 삭제할 수 있다고 보장하지 않습니다.</p>

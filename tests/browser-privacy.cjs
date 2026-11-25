@@ -25,7 +25,7 @@ const out = process.env.ADLENS_QA_DIR || path.join(require('node:os').tmpdir(), 
     await page.reload(); await page.getByTestId('privacy-page').waitFor();
     pass('direct URL, reload, draft indicator and noindex');
     const links = await page.getByTestId('privacy-page').locator('a[href^="https:"]').evaluateAll(els => els.map(x => x.href));
-    for (const required of ['https://policy.naver.com/rules/privacy.html', 'https://privacy.kisa.or.kr/', 'https://www.kopico.go.kr/']) assert.ok(links.includes(required));
+    for (const required of ['https://vercel.com/legal/privacy-notice', 'https://policy.naver.com/rules/privacy.html', 'https://privacy.kisa.or.kr/', 'https://www.kopico.go.kr/']) assert.ok(links.includes(required));
     assert.ok(links.some(x => x.includes('bbscttNo=20885') && !x.includes('amp;')));
     assert.equal(await page.locator('#privacy-10 dd').nth(0).innerText(), '개인 운영');
     assert.equal(await page.locator('#privacy-10 dd').nth(1).innerText(), '황성민');
@@ -59,7 +59,7 @@ const out = process.env.ADLENS_QA_DIR || path.join(require('node:os').tmpdir(), 
     assert.match(policy, /목적별 법적 처리근거는 별도로 검토 중/);
     assert.match(policy, /일반 기능 오류 문의에 위 권리행사 기한을 일괄 적용하지 않습니다/);
     assert.match(policy, /자동 전달하지 않으며.*별도로 다운로드하거나 별도 백업을 사용하지 않습니다/);
-    assert.doesNotMatch(policy, /세부 처리 절차는 정식 공개 전에 확정합니다|AdSense|CMP|맞춤형 광고|광고 제공업체/);
+    assert.doesNotMatch(policy, /세부 처리 절차는 정식 공개 전에 확정합니다|향후 광고|AdSense|CMP|맞춤형 광고|광고 제공업체/);
     assert.match(policy, /미확정 · 정식 공개 전 확정/);
     assert.match(policy, /DPA 적용 여부/);
     assert.match(policy, /메일 본문·첨부의 국외 처리 범위/);

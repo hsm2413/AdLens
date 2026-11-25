@@ -186,3 +186,12 @@ Vercel Preview 결과와 최신 커밋/CI는 PR 본문에 최종 기록. 실제 
 - config/publication.json 변경 없음: draft, reviewed=false, 시행일 공란. 저장 키·데이터 스키마·KPI 계산식·캠페인 로직 변경 없음.
 - 참고: https://hatzze.fun/ 의 하단 서비스/텍스트 링크 배치, https://hatzze.fun/privacy 의 목차와 항목 구분을 직접 확인했다. 금융·투자 문구와 해당 사이트의 추적/폼/외부 글꼴 처리는 복사하지 않았다.
 - 검증 결과와 실행 제한은 docs/privacy-footer-validation.md에 기록한다.
+
+
+## 2026-11-22 개인정보처리방침·푸터 UI 직접 구현 (Draft PR #5)
+
+- 공통 Shell 푸터에 기존 개인정보처리방침 링크를 유지하고 `publication.contactEmail`의 `mailto:` 링크를 추가했다. PC에서는 우측 정렬, 모바일에서는 줄바꿈하며 고정형 버튼이나 외부 문의 API는 추가하지 않았다.
+- 개인정보처리방침을 현재 서비스 기준 12개 항목으로 재배치하고 별도 안전성 확보 조치 및 권익침해 구제방법을 명시했다. 광고 게재를 추진하지 않으므로 향후 AdSense 광고·맞춤형 광고 쿠키·CMP 관련 안내를 현행 방침 초안에서 제거했다.
+- 미확정 `publication.json` 값은 그대로 두고 draft/reviewed=false, Production 초안 공개 차단, 기존 AdSense off 가드, 서비스 데이터 저장 구조를 유지했다. Vercel Hobby 및 네이버 메일 외부 처리 관계·목적별 법적 근거·시행일은 추측하여 확정하지 않는다.
+- 브라우저 개인정보 테스트에 12개 조항·8개 경로 공통 푸터 mailto·360/768/1280px 레이아웃 확인을 추가했다. 실제 메일 앱 실행이나 이메일 전송은 수행하지 않는다.
+- Codex 로컬의 미커밋 작업 파일을 직접 취득할 수 없어, 사용자가 공유한 작업 로그와 원격 GitHub 최신 코드를 바탕으로 구현했다. 테스트 결과는 GitHub CI 및 Vercel Preview 확인 기준으로 별도 보고한다.
