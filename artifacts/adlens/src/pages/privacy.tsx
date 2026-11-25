@@ -70,7 +70,7 @@ export default function PrivacyPage() {
       <Section index={2}>
         <p><strong>서비스 기능:</strong> 브라우저에서 KPI 분석·성과 진단, 광고 예산 계산기, 캠페인 저장·수정·삭제·비교, 파일 백업을 제공합니다. 기능 사용에 이름·이메일·전화번호를 요구하지 않습니다.</p>
         <p data-testid="inquiry-purpose">이메일로 개인정보 열람·정정·삭제·처리정지 등 권리행사 요청과 AdLens 기능 오류·기술적 문제에 관한 문의를 접수하고 회신합니다. 광고 대행·마케팅 상담·영업 목적 문의를 위한 별도 접수 기능은 운영하지 않습니다.</p>
-        <p>문의 운영 정책은 확정되었으나, 권리행사 요청과 서비스 오류 문의의 목적별 법적 처리근거는 별도로 검토 중입니다. 이메일 발송 자체를 모든 개인정보 처리에 대한 동의로 간주하지 않습니다.</p>
+        {draft && <p>문의 운영 정책은 확정되었으나, 권리행사 요청과 서비스 오류 문의의 목적별 법적 처리근거는 별도로 검토 중입니다. 이메일 발송 자체를 모든 개인정보 처리에 대한 동의로 간주하지 않습니다.</p>}
         <p><strong>사이트 제공·보안:</strong> Vercel을 통해 사이트와 파일을 제공합니다. 접속·보안 정보의 구체적인 처리 범위는 제5항과 같이 확인 중입니다.</p>
         <Reviewed text={publication.processingBasis} />
       </Section>
@@ -90,11 +90,11 @@ export default function PrivacyPage() {
       <Section index={5}>
         <p><strong>Vercel (웹사이트 호스팅):</strong> AdLens는 사이트와 파일을 제공하기 위해 Vercel Hobby를 이용합니다.</p>
         <p data-testid="vercel-visitor-data">Vercel은 공식 안내에서 고객 사이트 방문자의 IP 주소, IP 기반 추정 위치(도시·국가), 시스템 구성정보를 처리한다고 설명합니다. 브라우저·기기 정보와 요청·접속 기록도 처리될 수 있습니다. 이는 사이트 제공·유지보수·문제 해결 및 보안 등의 목적에 사용될 수 있습니다. <External href="https://vercel.com/legal/privacy-notice">Vercel 개인정보 안내</External></p>
-        <p data-testid="vercel-legal-review"><strong>추가 확인:</strong> 공식 DPA는 Enterprise·Pro의 처리자 업무를 적용 대상으로 명시합니다. 이 문서만으로 Hobby의 DPA 적용 여부를 확정하지 않습니다. AdLens 접속정보에 대한 법적 역할과 위탁·제3자 제공 관계, 실제 국외 처리 국가·수령자는 확인 중입니다. 회사 소재지나 인프라 위치를 실제 처리 국가로 단정하지 않습니다.</p>
+        {draft && <p data-testid="vercel-legal-review"><strong>추가 확인:</strong> 공식 DPA는 Enterprise·Pro의 처리자 업무를 적용 대상으로 명시합니다. 이 문서만으로 Hobby의 DPA 적용 여부를 확정하지 않습니다. AdLens 접속정보에 대한 법적 역할과 위탁·제3자 제공 관계, 실제 국외 처리 국가·수령자는 확인 중입니다. 회사 소재지나 인프라 위치를 실제 처리 국가로 단정하지 않습니다.</p>}
         <p><strong>네이버 메일:</strong> 문의 수신·회신에 이용합니다. AdLens와 네이버의 계약상 처리위탁 관계, 메일 본문·첨부의 국외 처리 범위 및 제공업체 내부 백업의 전체 삭제기간은 아직 확인 중입니다. <External href="https://policy.naver.com/rules/privacy.html">네이버 개인정보처리방침</External></p>
         <p><strong>자체 호스팅 글꼴:</strong> Noto Sans KR와 Space Grotesk은 Vercel에서 사이트 파일과 함께 제공합니다. Google Fonts 외부 서버에 요청하지 않습니다.</p>
         <Reviewed text={publication.processors} />
-        <p><strong>공개 전 확인:</strong> 국외 수집·이전의 적용 범위와 법적 근거는 미확정입니다. 해당하는 항목·국가·시기·방법·수령자와 연락처·이용 목적과 기간·거부 방법과 효과를 확인한 뒤 확정합니다.</p>
+        {draft && <p><strong>공개 전 확인:</strong> 국외 수집·이전의 적용 범위와 법적 근거는 미확정입니다. 해당하는 항목·국가·시기·방법·수령자와 연락처·이용 목적과 기간·거부 방법과 효과를 확인한 뒤 확정합니다.</p>}
         <Reviewed text={publication.internationalTransfers} />
       </Section>
       <Section index={6}>
@@ -119,19 +119,19 @@ export default function PrivacyPage() {
           <li>동의 철회: 적용되는 처리에 대해 지체 없이 파기 등 필요한 조치를 합니다. 법률상 예외로 조치하지 않는 경우 사유를 지체 없이 알립니다.</li>
         </ul>
         <p>일반 기능 오류 문의에 위 권리행사 기한을 일괄 적용하지 않습니다. 구체적 요청별 적용 요건과 법률상 예외를 확인합니다. <External href="https://www.law.go.kr/법령/개인정보보호법">개인정보 보호법 제35조~제38조</External>, <External href="https://www.law.go.kr/법령/개인정보보호법시행령">시행령 제41조~제46조</External></p>
-        <p>요청별 법적 적용 범위는 정식 공개 전에 최종 확인합니다.</p>
+        {draft && <p>요청별 법적 적용 범위는 정식 공개 전에 최종 확인합니다.</p>}
         <Reviewed text={publication.rightsProcedure} />
       </Section>
       <Section index={8}>
         <p><strong>브라우저 데이터:</strong> 캠페인 관리에서 개별 캠페인을 삭제하세요. 현재 분석값·입력값은 별도로 남을 수 있습니다. 모두 지우려면 필요한 자료를 백업한 뒤 브라우저 설정에서 이 사이트의 데이터를 삭제하고 AdLens 탭을 닫으세요.</p>
         <p>다운로드한 CSV·JSON과 기기 클립보드는 이용자가 직접 삭제합니다. 앱은 이용자 기기의 파일을 원격으로 삭제하지 않습니다.</p>
         <p data-testid="inquiry-deletion">문의 목적 달성 후 받은편지함·보낸편지함·휴지통과 운영자가 실제로 관리하는 기타 사본에서 관련 메일·첨부자료의 삭제 필요성을 확인하고 삭제합니다. 적법한 보존 예외가 확인된 정보는 해당 범위만 별도로 관리하며 사유가 종료되면 삭제합니다. 이메일 제공업체 자체 기록까지 운영자가 직접 삭제할 수 있다는 의미는 아닙니다.</p>
-        <p>외부 서비스가 보관하는 로그 등의 파기 절차는 확인된 계약·보유기간 및 해당 사업자의 권리행사 절차에 따라 확정해야 합니다.</p>
+        {draft && <p>외부 서비스가 보관하는 로그 등의 파기 절차는 확인된 계약·보유기간 및 해당 사업자의 권리행사 절차에 따라 확정해야 합니다.</p>}
       </Section>
       <Section index={9}>
         <p>서비스는 HTTPS로 제공되지만 localStorage 자체를 별도로 암호화하지는 않습니다. 기기·브라우저에 접근할 수 있는 사람에게 저장 데이터가 노출될 수 있으므로 공용 기기에서는 사용 후 사이트 데이터를 정리하세요.</p>
         <p>개인정보 관련 문의를 받는 네이버 메일 계정에는 2단계 인증을 적용했습니다. 문의 메일을 다른 주소로 자동 전달하지 않으며, PC에 별도로 다운로드하거나 별도 백업을 사용하지 않습니다. 이 안내는 계정 접근자 범위나 제공업체 내부 사본의 부재를 보장하지 않습니다.</p>
-        <p>JSON 복원 시 파일 크기·구조·값을 검증합니다. 추가 안전조치는 실제 적용 여부를 확인한 뒤 반영합니다.</p>
+        <p>JSON 복원 시 파일 크기·구조·값을 검증합니다. {draft && '추가 안전조치는 실제 적용 여부를 확인한 뒤 반영합니다.'}</p>
         <Reviewed text={publication.safetyMeasures} />
       </Section>
       <Section index={10}>
