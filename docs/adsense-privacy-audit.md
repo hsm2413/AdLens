@@ -62,7 +62,9 @@ config/publication.json은 공개 문구 설정이며 비밀정보 저장 장소
 Vite 빌드는 VERCEL_ENV=production일 때 필수값이 없으면 실패한다. 로컬/Preview에서는 초안과 noindex를 표시한다.
 Vercel 밖에서 Production 산출물을 만들 때도 VERCEL_ENV=production을 지정해야 한다. Preview 산출물을 Production으로 수동 승격하는 것은 이 빌드 검사를 우회하므로 금지하고, 승인 후 Production 환경에서 새로 빌드한다.
 
-## B단계: Google AdSense 수익화 (A단계와 별도 승인)
+## 과거 B단계 검토 기록: Google AdSense 수익화 (현재 추진하지 않음)
+
+2026-11-22 운영자 지시: 현재 광고를 게재하지 않는 방향으로 운영한다. 아래는 과거 준비 이력이며 실행 계획이나 개인정보처리방침 공개의 선행조건이 아니다. 광고 도입은 별도 요청·영향 검토·승인이 있어야 한다.
 
 ### B단계 입력·승인 체크리스트
 
@@ -172,3 +174,15 @@ Vercel Preview 결과와 최신 커밋/CI는 PR 본문에 최종 기록. 실제 
 - Google Fonts:
   https://fonts.google.com/faq
 
+
+## 2026-11-22 푸터 및 개인정보처리방침 UI
+
+- 기존 공통 Layout의 footer 한 개를 재사용. 서비스명/브라우저 저장 안내는 왼쪽, 개인정보처리방침 및 문의 이메일은 오른쪽. 모바일에서 링크를 세로 배치하고 태블릿 이상은 여유에 따라 줄바꿈한다. 고정 버튼·팝업 없음.
+- 이메일은 publication.contactEmail의 표준 mailto 링크만 사용하며 제목/본문 매개변수·클릭 핸들러·문의 API 없음. 기본 앱/선택창 여부는 사용자 환경에 따르며 실제 발송 테스트는 하지 않는다.
+- 처리방침을 요청된 12개 항목과 목차로 재배치. 안전조치·권익침해 구제를 분리하고 상단에 서비스명과 미확정 시행일을 표시한다.
+- 공개 문안의 AdSense·향후 광고·맞춤형 광고 쿠키·CMP 안내 제거. 현재 앱에 광고/방문자 추적 스크립트가 실행되지 않는다는 안내 유지.
+- src/lib/adsense.ts는 앱 호출이 없는 준비용 코드로 그대로 보존. publication.ts/vite.config.ts의 off 기본값, Preview 식별자 차단, ads.txt 주석 출력, Production 초안 공개 차단을 변경하지 않는다. 삭제하면 해당 가드와 37개 publication 테스트까지 영향이 있으므로 이번 범위에서 정리하지 않는다.
+- Vercel Hobby DPA/로그 기간/국가·수령자, AdLens–네이버 계약 관계/메일 본문·첨부 국외 처리/내부 사본 전체 삭제기간 및 목적별 법적 근거 미확정 유지.
+- config/publication.json 변경 없음: draft, reviewed=false, 시행일 공란. 저장 키·데이터 스키마·KPI 계산식·캠페인 로직 변경 없음.
+- 참고: https://hatzze.fun/ 의 하단 서비스/텍스트 링크 배치, https://hatzze.fun/privacy 의 목차와 항목 구분을 직접 확인했다. 금융·투자 문구와 해당 사이트의 추적/폼/외부 글꼴 처리는 복사하지 않았다.
+- 검증 결과와 실행 제한은 docs/privacy-footer-validation.md에 기록한다.

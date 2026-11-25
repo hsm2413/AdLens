@@ -25,16 +25,27 @@ const out = process.env.ADLENS_QA_DIR || path.join(require('node:os').tmpdir(), 
     await page.reload(); await page.getByTestId('privacy-page').waitFor();
     pass('direct URL, reload, draft indicator and noindex');
     const links = await page.getByTestId('privacy-page').locator('a[href^="https:"]').evaluateAll(els => els.map(x => x.href));
-    for (const required of ['https://adssettings.google.com/', 'https://policies.google.com/technologies/partner-sites']) assert.ok(links.includes(required));
+    for (const required of ['https://policy.naver.com/rules/privacy.html', 'https://privacy.kisa.or.kr/', 'https://www.kopico.go.kr/']) assert.ok(links.includes(required));
     assert.ok(links.some(x => x.includes('bbscttNo=20885') && !x.includes('amp;')));
-    assert.equal(await page.locator('#privacy-8 dd').nth(0).innerText(), '개인 운영');
-    assert.equal(await page.locator('#privacy-8 dd').nth(1).innerText(), '황성민');
-    assert.equal(await page.locator('#privacy-8 dd').nth(2).innerText(), '황성민 (운영자)');
-    const email = page.getByRole('link', { name: 'crazy2413@naver.com', exact: true });
+    assert.equal(await page.locator('#privacy-10 dd').nth(0).innerText(), '개인 운영');
+    assert.equal(await page.locator('#privacy-10 dd').nth(1).innerText(), '황성민');
+    assert.equal(await page.locator('#privacy-10 dd').nth(2).innerText(), '황성민 (운영자)');
+    const email = page.getByTestId('privacy-page').getByRole('link', { name: 'crazy2413@naver.com', exact: true });
     assert.equal(await email.getAttribute('href'), 'mailto:crazy2413@naver.com');
     assert.equal(await email.isVisible(), true);
     // Verify the native mailto link without launching or sending through a user's mail app.
     assert.equal(await email.evaluate(el => el.tagName), 'A');
+    assert.equal(await page.getByTestId('privacy-page').locator('section').count(), 12);
+    const titles = ['수집 및 처리하는 개인정보 항목', '개인정보의 처리 목적', '개인정보의 보유 및 이용 기간', '개인정보의 제3자 제공', '개인정보 처리위탁 및 국외 이전', '쿠키의 설치·운영 및 거부', '정보주체의 권리와 행사 방법', '개인정보의 파기', '개인정보의 안전성 확보 조치', '개인정보 보호책임자', '권익침해 구제 방법', '개인정보처리방침의 변경'];
+    assert.deepEqual(await page.getByTestId('privacy-page').locator('h2').allTextContents(), titles.map((t, i) => (i + 1) + '. ' + t));
+    for (let i = 1; i <= 12; i++) {
+      await page.locator('nav[aria-label="개인정보처리방침 목차"] a').nth(i - 1).click();
+      assert.equal(new URL(page.url()).hash, '#privacy-' + i);
+      const rect = await page.locator('#privacy-' + i + ' h2').boundingBox();
+      const header = await page.locator('header').boundingBox();
+      assert.ok(rect.y >= header.y + header.height - 1, 'anchor heading must not be hidden by header');
+    }
+    pass('12 ordered sections and table of contents');
     pass('official privacy links, confirmed operator/officer and mailto contact');
     assert.match(await page.getByTestId('inquiry-purpose').innerText(), /권리행사 요청.*기능 오류·기술적 문제/);
     assert.match(await page.getByTestId('inquiry-data').innerText(), /회신 이메일 주소.*자발적으로 첨부.*최소한의 확인정보/);
@@ -48,7 +59,10 @@ const out = process.env.ADLENS_QA_DIR || path.join(require('node:os').tmpdir(), 
     assert.match(policy, /목적별 법적 처리근거는 별도로 검토 중/);
     assert.match(policy, /일반 기능 오류 문의에 위 권리행사 기한을 일괄 적용하지 않습니다/);
     assert.match(policy, /자동 전달하지 않으며.*별도로 다운로드하거나 별도 백업을 사용하지 않습니다/);
-    assert.doesNotMatch(policy, /세부 처리 절차는 정식 공개 전에 확정합니다/);
+    assert.doesNotMatch(policy, /세부 처리 절차는 정식 공개 전에 확정합니다|AdSense|CMP|맞춤형 광고|광고 제공업체/);
+    assert.match(policy, /미확정 · 정식 공개 전 확정/);
+    assert.match(policy, /DPA 적용 여부/);
+    assert.match(policy, /메일 본문·첨부의 국외 처리 범위/);
     pass('approved inquiry purpose, minimum data, retention/deletion, manual rights procedure and unresolved legal basis');
     for (const width of [360, 768, 1280]) {
       await page.setViewportSize({ width, height: 900 });
@@ -59,13 +73,35 @@ const out = process.env.ADLENS_QA_DIR || path.join(require('node:os').tmpdir(), 
       await page.screenshot({ path: path.join(out, 'privacy-' + width + '.png'), fullPage: true });
     }
     pass('360/768/1280 privacy layout');
-    for (const route of ['/', '/input', '/dashboard', '/diagnosis', '/simulation', '/campaigns', '/compare']) {
-      await page.goto(url + route);
-      const footer = page.locator('footer').getByRole('link', { name: '개인정보처리방침', exact: true });
-      await footer.click(); await page.getByTestId('privacy-page').waitFor();
-      assert.equal(new URL(page.url()).pathname, '/privacy');
+    for (const width of [360, 768, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const route of ['/', '/input', '/dashboard', '/diagnosis', '/simulation', '/campaigns', '/compare', '/privacy']) {
+        await page.goto(url + route);
+        assert.equal(await page.locator('footer').count(), 1);
+        const footer = page.locator('footer');
+        const privacyLink = footer.getByRole('link', { name: '개인정보처리방침', exact: true });
+        const contact = footer.getByRole('link', { name: 'crazy2413@naver.com', exact: true });
+        assert.equal(await contact.getAttribute('href'), 'mailto:crazy2413@naver.com');
+        assert.equal(await contact.getAttribute('onclick'), null);
+        await privacyLink.focus(); await page.keyboard.press('Tab');
+        assert.equal(await contact.evaluate(el => el === document.activeElement), true);
+        assert.equal(await contact.evaluate(el => getComputedStyle(el).outlineStyle), 'solid');
+        const box = await contact.boundingBox();
+        assert.ok(box.x >= 0 && box.x + box.width <= width + 1);
+        const nav = await footer.locator('nav').boundingBox();
+        assert.ok(Math.abs(box.x + box.width - nav.x - nav.width) <= 1, 'contact aligns to right edge');
+        if (width === 1280) {
+          const brand = await footer.locator('div').boundingBox();
+          assert.ok(nav.x >= brand.x + brand.width, 'desktop links to right of service info');
+        }
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+        if (route === '/') await page.screenshot({ path: path.join(out, 'footer-' + width + '.png') });
+        // Deliberately do not activate mailto or send mail; verify its native protocol target.
+        await privacyLink.click(); await page.getByTestId('privacy-page').waitFor();
+        assert.equal(new URL(page.url()).pathname, '/privacy');
+      }
     }
-    pass('footer from all seven main screens');
+    pass('one shared footer on 8 routes at 360/768/1280; right alignment, native mailto, keyboard focus and privacy navigation');
     await page.goto(url + '/input'); await page.getByTestId('button-fill-sample').click(); await page.getByTestId('button-submit-analysis').click();
     const before = await page.evaluate(() => ({ ...localStorage }));
     await page.goto(url + '/privacy'); await page.getByTestId('privacy-page').waitFor();
