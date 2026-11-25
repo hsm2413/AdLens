@@ -63,6 +63,18 @@ const out = process.env.ADLENS_QA_DIR || path.join(require('node:os').tmpdir(), 
     assert.match(policy, /미확정 · 정식 공개 전 확정/);
     assert.match(policy, /DPA 적용 여부/);
     assert.match(policy, /메일 본문·첨부의 국외 처리 범위/);
+    const retention = await page.getByTestId('vercel-retention').innerText();
+    assert.match(retention, /최소 기간.*삭제하거나 익명화.*백업.*전체 보유기간은 확인 중/);
+    assert.match(retention, /런타임 로그 조회·보관 한도를 모든 기록의 삭제 시점으로 볼 수는 없습니다/);
+    assert.match(await page.getByTestId('hosting-data-flow').innerText(), /Vercel이 접속정보.*네이버가 메일 정보.*별개.*위탁·제3자 제공 관계는 확인 중/);
+    assert.match(await page.getByTestId('vercel-visitor-data').innerText(), /IP 주소.*IP 기반 추정 위치.*시스템 구성정보.*브라우저·기기 정보.*보안/);
+    assert.match(await page.getByTestId('vercel-legal-review').innerText(), /Enterprise·Pro.*Hobby의 DPA 적용 여부를 확정하지 않습니다.*국외 처리 국가·수령자는 확인 중/);
+    for (const id of ['vercel-retention', 'vercel-visitor-data']) {
+      const official = page.getByTestId(id).getByRole('link', { name: /Vercel 개인정보 안내/ });
+      assert.equal(await official.getAttribute('href'), 'https://vercel.com/legal/privacy-notice');
+      assert.equal(await official.getAttribute('rel'), 'noopener noreferrer');
+    }
+    assert.match(await page.locator('#privacy-5').innerText(), /네이버 메일:.*문의 수신·회신.*계약상 처리위탁 관계.*메일 본문·첨부의 국외 처리 범위.*내부 백업의 전체 삭제기간은 아직 확인 중/s);
     assert.deepEqual(await page.locator('#privacy-1 h3').allTextContents(), ['이용자 브라우저의 광고·캠페인 정보', '이메일 문의 정보', 'Vercel 접속정보']);
     for (const fact of [
       '광고 분석용 입력 데이터는 AdLens 운영자 서버로 전송되지 않습니다.',

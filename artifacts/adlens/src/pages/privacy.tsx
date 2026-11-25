@@ -78,16 +78,19 @@ export default function PrivacyPage() {
         <p><strong>브라우저 데이터:</strong> 자동 만료 시간은 없습니다. 이용자가 삭제하거나 브라우저가 사이트 데이터를 정리할 때 제거됩니다. 시크릿 모드·저장 공간 정책에 따라 더 일찍 삭제될 수 있습니다.</p>
         <p>다운로드한 파일과 복사한 클립보드 내용은 이용자의 기기·앱 설정에 따릅니다. 웹사이트에서 캠페인을 삭제해도 이미 내려받은 파일까지 삭제되지는 않습니다.</p>
         <p data-testid="inquiry-retention"><strong>문의 메일:</strong> 문의 처리에 필요한 범위에서 보유하며, 처리가 완료되어 목적을 달성하면 지체 없이 삭제합니다. 법령상 보존 의무 등 추가 보관할 적법한 사유가 있는 경우에는 목적·근거·범위를 별도로 검토합니다. 모든 문의에 일률적인 30일·3년·5년 보관기간을 적용하지 않습니다.</p>
-        <p><strong>외부 서비스 기록:</strong> Vercel 접속·보안 기록과 네이버 자체 기록·백업의 전체 보유기간은 확인 중입니다. 위 브라우저·문의 메일 기준과 구분합니다.</p>
+        <p data-testid="vercel-retention"><strong>Vercel 기록:</strong> 공식 개인정보 안내는 법적·계약상 의무 등 정당한 목적에 필요한 최소 기간 보관하고, 필요가 없어지면 삭제하거나 익명화한다고 설명합니다. 백업 등 삭제가 어려운 정보는 안전하게 보관한다고 안내합니다. AdLens 접속·보안 기록과 백업의 전체 보유기간은 확인 중입니다. Hobby의 런타임 로그 조회·보관 한도를 모든 기록의 삭제 시점으로 볼 수는 없습니다. <External href="https://vercel.com/legal/privacy-notice">Vercel 개인정보 안내</External></p>
+        <p><strong>네이버 자체 기록:</strong> 자체 기록·백업의 전체 보유기간은 확인 중입니다. 위 브라우저·문의 메일 기준과 구분합니다.</p>
         <Reviewed text={publication.providerRetention} />
       </Section>
       <Section index={4}>
         <p>AdLens는 광고·캠페인 데이터를 판매하거나 외부로 전송하지 않습니다. 다운로드·복사한 결과를 다른 사람에게 전달할지는 이용자가 결정합니다.</p>
-        <p>Vercel 접속정보와 네이버 문의 메일의 위탁·제3자 제공 관계는 확인 중입니다(제5항). 모든 정보의 제3자 제공이 없다고 확정한 것은 아닙니다.</p>
+        <p data-testid="hosting-data-flow">사이트에 접속하면 Vercel이 접속정보를, 문의 메일을 보내면 네이버가 메일 정보를 처리할 수 있습니다. 이는 앱의 광고·캠페인 데이터 전송과 별개입니다. 각 처리의 위탁·제3자 제공 관계는 확인 중입니다(제5항). 제3자 제공이 전혀 없거나 모든 외부 처리가 위탁이라고 확정하지 않습니다.</p>
         <Reviewed text={publication.thirdPartyDisclosure} />
       </Section>
       <Section index={5}>
-        <p><strong>Vercel:</strong> 사이트 호스팅과 콘텐츠 전송에 이용합니다. Hobby 요금제를 이용하며, DPA 적용 여부, 접속·보안 로그의 전체 보유기간, 위탁·제3자 제공 관계, 국외 처리 국가·수령자는 아직 확인 중입니다. <External href="https://vercel.com/legal/privacy-notice">Vercel 개인정보 안내</External></p>
+        <p><strong>Vercel (웹사이트 호스팅):</strong> AdLens는 사이트와 파일을 제공하기 위해 Vercel Hobby를 이용합니다.</p>
+        <p data-testid="vercel-visitor-data">Vercel은 공식 안내에서 고객 사이트 방문자의 IP 주소, IP 기반 추정 위치(도시·국가), 시스템 구성정보를 처리한다고 설명합니다. 브라우저·기기 정보와 요청·접속 기록도 처리될 수 있습니다. 이는 사이트 제공·유지보수·문제 해결 및 보안 등의 목적에 사용될 수 있습니다. <External href="https://vercel.com/legal/privacy-notice">Vercel 개인정보 안내</External></p>
+        <p data-testid="vercel-legal-review"><strong>추가 확인:</strong> 공식 DPA는 Enterprise·Pro의 처리자 업무를 적용 대상으로 명시합니다. 이 문서만으로 Hobby의 DPA 적용 여부를 확정하지 않습니다. AdLens 접속정보에 대한 법적 역할과 위탁·제3자 제공 관계, 실제 국외 처리 국가·수령자는 확인 중입니다. 회사 소재지나 인프라 위치를 실제 처리 국가로 단정하지 않습니다.</p>
         <p><strong>네이버 메일:</strong> 문의 수신·회신에 이용합니다. AdLens와 네이버의 계약상 처리위탁 관계, 메일 본문·첨부의 국외 처리 범위 및 제공업체 내부 백업의 전체 삭제기간은 아직 확인 중입니다. <External href="https://policy.naver.com/rules/privacy.html">네이버 개인정보처리방침</External></p>
         <p><strong>자체 호스팅 글꼴:</strong> Noto Sans KR와 Space Grotesk은 Vercel에서 사이트 파일과 함께 제공합니다. Google Fonts 외부 서버에 요청하지 않습니다.</p>
         <Reviewed text={publication.processors} />
