@@ -26,7 +26,7 @@ function External({ href, children }: { href: string; children: ReactNode }) {
   return <a href={href} target="_blank" rel="noopener noreferrer" className="rounded-sm break-words font-semibold text-primary underline underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">{children}<span className="sr-only"> (새 창)</span></a>;
 }
 function Reviewed({ text }: { text: string }) {
-  return text ? <p className="whitespace-pre-line">{text}</p> : <p className="rounded-lg bg-muted p-3">공개 전 확인 필요: 계약 및 실제 처리 설정을 확인하여 확정할 항목입니다.</p>;
+  return text ? <p className="whitespace-pre-line">{text}</p> : null;
 }
 export default function PrivacyPage() {
   const draft = publication.status !== 'published' || !publication.reviewed;
@@ -49,53 +49,59 @@ export default function PrivacyPage() {
     </nav>
     <div className="space-y-4">
       <Section index={1}>
+        <p><strong>광고 분석용 입력 데이터는 AdLens 운영자 서버로 전송되지 않습니다.</strong> 브라우저 데이터, 문의 이메일, 접속정보는 아래와 같이 구분됩니다.</p>
+        <h3 className="font-semibold text-foreground">이용자 브라우저의 광고·캠페인 정보</h3>
+        <p>회원가입·로그인 없이 이용합니다. 분석값·진단 설정·캠페인 정보는 현재 기기의 브라우저 저장소(localStorage)에 보관합니다.</p>
         <ul className="list-disc space-y-2 pl-5">
-          <li><strong>광고 입력·분석:</strong> 광고비, 노출수, 클릭수, 전환수, 매출액, 입력 중인 값과 분석값. 브라우저 localStorage의 <code className="break-all">adlens_campaign_data</code>에 보관합니다.</li>
-          <li><strong>진단 설정:</strong> 목표 ROAS, 광고 매체, 전환 유형, 개선 경로, 선택한 마진율. <code className="break-all">adlens_decision_settings_v2</code>에 보관합니다.</li>
-          <li><strong>캠페인:</strong> 성과 수치, 이름, 메모, 매체, 전환 유형, 기간, 생성·수정 시각, 내부 식별자, 분석·비교 선택 상태. <code className="break-all">adlens_campaigns_v3</code>에 보관합니다.</li>
+          <li><strong>광고 입력·분석:</strong> 광고비, 노출수, 클릭수, 전환수, 매출액과 분석값.</li>
+          <li><strong>진단 설정:</strong> 목표 ROAS, 광고 매체, 전환 유형, 개선 경로, 마진율.</li>
+          <li><strong>캠페인:</strong> 성과 수치, 이름, 메모, 매체, 전환 유형, 기간, 생성·수정 시각, 내부 식별자, 분석·비교 선택 상태.</li>
           <li><strong>광고 예산 계산기:</strong> 별도의 예산 입력은 페이지 실행 메모리에서 처리하며 독립된 저장 항목으로 보관하지 않습니다.</li>
           <li><strong>CSV·JSON:</strong> 다운로드 파일은 기기에 생성됩니다. 복원을 위해 선택한 JSON 파일은 브라우저에서 읽고 검증하며 서버로 업로드하지 않습니다. 복사를 선택하면 결과가 기기 클립보드에 기록됩니다.</li>
         </ul>
-        <p>위 입력·캠페인 데이터를 서버 또는 Google로 보내는 기능은 현재 구현되어 있지 않습니다. 사이트를 열면 브라우저가 Vercel에 페이지·정적 파일과 자체 호스팅 글꼴을 요청합니다. 이 요청에는 IP 주소, 요청 주소, 브라우저·기기 관련 HTTP 정보 등이 포함될 수 있습니다. 이는 입력 수치를 서버에 저장하는 것과 다릅니다. 글꼴을 불러오기 위해 Google Fonts 서버에 접속하지 않습니다.</p>
-        <p>Google Analytics 및 앱 자체의 방문자 추적·광고 스크립트는 현재 사용하지 않습니다.</p>
+        <p>캠페인 이름·메모에 고객명·연락처 등 개인정보를 입력하지 마세요.</p>
+        <h3 className="font-semibold text-foreground">이메일 문의 정보</h3>
         <p data-testid="inquiry-data"><strong>이메일 문의:</strong> 회신 이메일 주소, 문의 내용, 이용자가 자발적으로 첨부한 파일·자료, 요청 처리에 추가 확인이 필요한 경우 최소한의 확인정보를 처리합니다. 이용자가 메일을 실제 발송하면 메일 서비스를 통해 운영자에게 전달되며, 위 브라우저 저장 데이터와 별도로 처리됩니다. 웹사이트에는 문의 내용을 서버로 업로드하는 양식이 없습니다.</p>
         <p>이름·전화번호·주민등록번호·신분증 사본·전체 캠페인 백업 파일을 모든 이용자에게 일괄 요구하지 않습니다. 문의에 불필요한 개인정보, 비밀번호·인증정보, 고객 정보 및 민감한 캠페인 자료를 보내지 마세요. 화면이나 파일이 필요하면 관련 부분만 보내고 식별정보를 가려 주세요.</p>
+        <h3 className="font-semibold text-foreground">Vercel 접속정보</h3>
+        <p>사이트를 열면 Vercel에 페이지·파일·글꼴을 요청합니다. 이때 IP 주소, 요청 주소, 브라우저·기기 관련 정보가 처리될 수 있습니다. 광고 분석용 입력 데이터의 전송과는 다릅니다.</p>
+        <p>Google Analytics 및 앱 자체의 방문자 추적·광고 스크립트는 현재 사용하지 않습니다.</p>
       </Section>
       <Section index={2}>
-        <p>성과 분석, 성과 진단, 광고 예산 계산기, 캠페인 관리·비교, 파일 백업 기능을 제공하기 위해 이용자가 선택한 데이터를 현재 기기·브라우저에서 처리합니다. 회원가입·로그인·웹 문의 양식은 제공하지 않습니다.</p>
-        <p>기능 사용에 이름, 이메일, 전화번호를 요구하지 않습니다. 캠페인 이름이나 메모에는 고객명·연락처 등 개인을 식별할 수 있는 정보를 입력하지 마세요.</p>
+        <p><strong>서비스 기능:</strong> 브라우저에서 KPI 분석·성과 진단, 광고 예산 계산기, 캠페인 저장·수정·삭제·비교, 파일 백업을 제공합니다. 기능 사용에 이름·이메일·전화번호를 요구하지 않습니다.</p>
         <p data-testid="inquiry-purpose">이메일로 개인정보 열람·정정·삭제·처리정지 등 권리행사 요청과 AdLens 기능 오류·기술적 문제에 관한 문의를 접수하고 회신합니다. 광고 대행·마케팅 상담·영업 목적 문의를 위한 별도 접수 기능은 운영하지 않습니다.</p>
         <p>문의 운영 정책은 확정되었으나, 권리행사 요청과 서비스 오류 문의의 목적별 법적 처리근거는 별도로 검토 중입니다. 이메일 발송 자체를 모든 개인정보 처리에 대한 동의로 간주하지 않습니다.</p>
+        <p><strong>사이트 제공·보안:</strong> Vercel을 통해 사이트와 파일을 제공합니다. 접속·보안 정보의 구체적인 처리 범위는 제5항과 같이 확인 중입니다.</p>
         <Reviewed text={publication.processingBasis} />
       </Section>
       <Section index={3}>
-        <p>브라우저 저장 데이터에는 앱이 정한 자동 만료 시간이 없습니다. 같은 기기와 브라우저에서 유지되며, 이용자가 삭제하거나 브라우저가 사이트 데이터를 정리할 때 제거됩니다. 시크릿 모드·저장 공간 정책에 따라 더 일찍 삭제될 수 있습니다.</p>
+        <p><strong>브라우저 데이터:</strong> 자동 만료 시간은 없습니다. 이용자가 삭제하거나 브라우저가 사이트 데이터를 정리할 때 제거됩니다. 시크릿 모드·저장 공간 정책에 따라 더 일찍 삭제될 수 있습니다.</p>
         <p>다운로드한 파일과 복사한 클립보드 내용은 이용자의 기기·앱 설정에 따릅니다. 웹사이트에서 캠페인을 삭제해도 이미 내려받은 파일까지 삭제되지는 않습니다.</p>
         <p data-testid="inquiry-retention"><strong>문의 메일:</strong> 문의 처리에 필요한 범위에서 보유하며, 처리가 완료되어 목적을 달성하면 지체 없이 삭제합니다. 법령상 보존 의무 등 추가 보관할 적법한 사유가 있는 경우에는 목적·근거·범위를 별도로 검토합니다. 모든 문의에 일률적인 30일·3년·5년 보관기간을 적용하지 않습니다.</p>
-        <p>외부 서비스의 실제 접속 정보 보유기간은 계약과 설정 확인 후 기재합니다. 브라우저 데이터의 보유기간과 동일하다고 가정하지 않습니다.</p>
+        <p><strong>외부 서비스 기록:</strong> Vercel 접속·보안 기록과 네이버 자체 기록·백업의 전체 보유기간은 확인 중입니다. 위 브라우저·문의 메일 기준과 구분합니다.</p>
         <Reviewed text={publication.providerRetention} />
       </Section>
       <Section index={4}>
-        <p>현재 앱에는 입력·캠페인 데이터를 외부 사업자에게 제공하는 전송 기능이 없습니다. 이용자가 다운로드·복사한 결과를 직접 다른 사람에게 전달하는 행위는 이용자가 관리합니다.</p>
-        <p>호스팅 요청과 문의 이메일의 처리 관계는 별도로 확인해야 합니다. 아래 미확정 항목을 근거로 모든 외부 처리가 없다고 해석해서는 안 됩니다.</p>
+        <p>AdLens는 광고·캠페인 데이터를 판매하거나 외부로 전송하지 않습니다. 다운로드·복사한 결과를 다른 사람에게 전달할지는 이용자가 결정합니다.</p>
+        <p>Vercel 접속정보와 네이버 문의 메일의 위탁·제3자 제공 관계는 확인 중입니다(제5항). 모든 정보의 제3자 제공이 없다고 확정한 것은 아닙니다.</p>
         <Reviewed text={publication.thirdPartyDisclosure} />
       </Section>
       <Section index={5}>
         <p><strong>Vercel:</strong> 사이트 호스팅과 콘텐츠 전송에 이용합니다. Hobby 요금제를 이용하며, DPA 적용 여부, 접속·보안 로그의 전체 보유기간, 위탁·제3자 제공 관계, 국외 처리 국가·수령자는 아직 확인 중입니다. <External href="https://vercel.com/legal/privacy-notice">Vercel 개인정보 안내</External></p>
         <p><strong>네이버 메일:</strong> 문의 수신·회신에 이용합니다. AdLens와 네이버의 계약상 처리위탁 관계, 메일 본문·첨부의 국외 처리 범위 및 제공업체 내부 백업의 전체 삭제기간은 아직 확인 중입니다. <External href="https://policy.naver.com/rules/privacy.html">네이버 개인정보처리방침</External></p>
-        <p><strong>자체 호스팅 글꼴:</strong> Noto Sans KR와 Space Grotesk 파일을 사이트와 같은 출처에서 제공합니다. Google Fonts의 외부 CSS와 글꼴 서버를 호출하지 않습니다. 글꼴 파일도 Vercel을 통해 제공되므로 호스팅 관련 처리는 위 안내에 따릅니다.</p>
+        <p><strong>자체 호스팅 글꼴:</strong> Noto Sans KR와 Space Grotesk은 Vercel에서 사이트 파일과 함께 제공합니다. Google Fonts 외부 서버에 요청하지 않습니다.</p>
         <Reviewed text={publication.processors} />
-        <p>해당하는 국외 수집·이전의 법적 근거, 항목, 국가, 시기·방법, 수령자와 연락처, 이용 목적·기간, 거부 방법과 효과를 확인하여 공개 전에 확정합니다. 특정 국가·법인 또는 동의·계약 근거를 추측해 기재하지 않습니다.</p>
+        <p><strong>공개 전 확인:</strong> 국외 수집·이전의 적용 범위와 법적 근거는 미확정입니다. 해당하는 항목·국가·시기·방법·수령자와 연락처·이용 목적과 기간·거부 방법과 효과를 확인한 뒤 확정합니다.</p>
         <Reviewed text={publication.internationalTransfers} />
       </Section>
       <Section index={6}>
-        <p>현재 실행되는 AdLens 기능은 위 localStorage를 사용하며 sessionStorage나 앱 자체 쿠키를 설정하지 않습니다. localStorage는 브라우저가 서버에 자동 첨부하는 쿠키와 다릅니다. 호스팅 보안 기능이나 외부 서비스의 저장 동작은 별도 설정에 따라 달라질 수 있습니다.</p>
+        <p>AdLens는 데이터 유지를 위해 localStorage를 사용합니다. sessionStorage나 앱 자체 쿠키는 설정하지 않습니다. localStorage는 서버 요청에 자동 첨부되는 쿠키와 다릅니다. 호스팅 보안·외부 서비스의 저장 동작은 해당 설정에 따라 달라질 수 있습니다.</p>
         <p>Chrome·Edge에서는 설정의 개인정보/사이트 데이터에서, Safari에서는 개인정보 보호/웹사이트 데이터 관리에서 저장 데이터와 쿠키를 확인·삭제하거나 차단할 수 있습니다. 메뉴명은 버전에 따라 달라질 수 있습니다. 저장을 차단하면 새로고침 이후 데이터 유지가 제한될 수 있습니다.</p>
         <p>쿠키 차단만으로 이미 저장된 localStorage가 모두 삭제되는 것은 아닙니다. 전체 삭제 시 사이트 데이터 항목도 확인하세요.</p>
       </Section>
       <Section index={7}>
         <p>이용자는 현재 기기에서 저장 캠페인을 열람·수정·삭제하고 JSON으로 내보낼 수 있습니다. 회원 계정이나 서버에 저장된 캠페인 데이터가 없으므로 운영자가 이용자의 localStorage를 원격으로 열람·수정·삭제·복구할 수 없습니다.</p>
-        <p>개인정보 열람, 정정·삭제, 처리정지, 동의 철회 등 법령상 권리는 본인 또는 정당한 대리인이 아래 문의 이메일로 요청할 수 있습니다. 운영자가 이메일로 확인·처리하며, 자동 처리 기능은 제공하지 않습니다.</p>
+        <p>본인 또는 정당한 대리인은 제10항의 이메일로 열람, 정정·삭제, 처리정지, 동의 철회를 요청할 수 있습니다. 운영자가 직접 확인·처리합니다.</p>
         <ol data-testid="inquiry-procedure" className="list-decimal space-y-2 pl-5">
           <li>이메일로 요청을 접수하고 문의 유형과 요청 범위를 확인합니다.</li>
           <li>권리행사 요청은 본인 또는 정당한 대리인인지 확인합니다. 추가 확인이 필요할 때에는 요청에 필요한 최소한의 정보만 확인합니다.</li>
@@ -110,10 +116,11 @@ export default function PrivacyPage() {
           <li>동의 철회: 적용되는 처리에 대해 지체 없이 파기 등 필요한 조치를 합니다. 법률상 예외로 조치하지 않는 경우 사유를 지체 없이 알립니다.</li>
         </ul>
         <p>일반 기능 오류 문의에 위 권리행사 기한을 일괄 적용하지 않습니다. 구체적 요청별 적용 요건과 법률상 예외를 확인합니다. <External href="https://www.law.go.kr/법령/개인정보보호법">개인정보 보호법 제35조~제38조</External>, <External href="https://www.law.go.kr/법령/개인정보보호법시행령">시행령 제41조~제46조</External></p>
+        <p>요청별 법적 적용 범위는 정식 공개 전에 최종 확인합니다.</p>
         <Reviewed text={publication.rightsProcedure} />
       </Section>
       <Section index={8}>
-        <p>캠페인 관리에서 개별 캠페인을 삭제할 수 있습니다. 이때 현재 분석값과 기존 입력 데이터는 별도로 남을 수 있습니다. 모든 로컬 데이터를 지우려면 브라우저 설정에서 이 사이트의 저장 데이터(쿠키 및 사이트 데이터)를 삭제하고 열려 있는 AdLens 탭을 닫으세요. 미리 필요한 데이터만 백업하세요.</p>
+        <p><strong>브라우저 데이터:</strong> 캠페인 관리에서 개별 캠페인을 삭제하세요. 현재 분석값·입력값은 별도로 남을 수 있습니다. 모두 지우려면 필요한 자료를 백업한 뒤 브라우저 설정에서 이 사이트의 데이터를 삭제하고 AdLens 탭을 닫으세요.</p>
         <p>다운로드한 CSV·JSON과 기기 클립보드는 이용자가 직접 삭제합니다. 앱은 이용자 기기의 파일을 원격으로 삭제하지 않습니다.</p>
         <p data-testid="inquiry-deletion">문의 목적 달성 후 받은편지함·보낸편지함·휴지통과 운영자가 실제로 관리하는 기타 사본에서 관련 메일·첨부자료의 삭제 필요성을 확인하고 삭제합니다. 적법한 보존 예외가 확인된 정보는 해당 범위만 별도로 관리하며 사유가 종료되면 삭제합니다. 이메일 제공업체 자체 기록까지 운영자가 직접 삭제할 수 있다는 의미는 아닙니다.</p>
         <p>외부 서비스가 보관하는 로그 등의 파기 절차는 확인된 계약·보유기간 및 해당 사업자의 권리행사 절차에 따라 확정해야 합니다.</p>
@@ -121,7 +128,7 @@ export default function PrivacyPage() {
       <Section index={9}>
         <p>서비스는 HTTPS로 제공되지만 localStorage 자체를 별도로 암호화하지는 않습니다. 기기·브라우저에 접근할 수 있는 사람에게 저장 데이터가 노출될 수 있으므로 공용 기기에서는 사용 후 사이트 데이터를 정리하세요.</p>
         <p>개인정보 관련 문의를 받는 네이버 메일 계정에는 2단계 인증을 적용했습니다. 문의 메일을 다른 주소로 자동 전달하지 않으며, PC에 별도로 다운로드하거나 별도 백업을 사용하지 않습니다. 이 안내는 계정 접근자 범위나 제공업체 내부 사본의 부재를 보장하지 않습니다.</p>
-        <p>JSON 백업을 가져올 때 파일의 크기·구조와 데이터 값 등을 검증합니다. 캠페인 분석 데이터는 별도 서버 데이터베이스에 저장하지 않습니다.</p>
+        <p>JSON 복원 시 파일 크기·구조·값을 검증합니다. 추가 안전조치는 실제 적용 여부를 확인한 뒤 반영합니다.</p>
         <Reviewed text={publication.safetyMeasures} />
       </Section>
       <Section index={10}>
@@ -131,7 +138,7 @@ export default function PrivacyPage() {
           <dt className="font-bold">개인정보 보호책임자</dt><dd>{publication.privacyOfficer || '성명·직책 미정 · 공개 전 확정'}</dd>
           <dt className="font-bold">문의 이메일</dt><dd className="break-all">{publication.contactEmail ? <a className="rounded-sm text-primary underline underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" href={'mailto:' + publication.contactEmail}>{publication.contactEmail}</a> : '미정 · 현재 문의 접수 기능 없음'}</dd>
         </dl>
-        <p>접수 방식은 이메일입니다. 위 mailto 링크는 메일 작성 기능으로 연결되며, 클릭만으로 문의 내용이 자동 전송되지는 않습니다. 등록된 기본 메일 앱이나 앱 선택 화면으로 연결되며, 메일 앱 설치 및 운영체제·브라우저 설정에 따라 동작이 달라질 수 있습니다.</p>
+        <p>이메일을 누르면 메일 작성 기능으로 연결됩니다. 클릭만으로 발송되지는 않으며, 메일 앱·브라우저 설정에 따라 동작이 달라질 수 있습니다.</p>
       </Section>
       <Section index={11}>
         <p>개인정보 침해에 관한 상담·신고 또는 분쟁조정이 필요한 경우 아래 공식 안내를 이용할 수 있습니다.</p>
@@ -142,7 +149,7 @@ export default function PrivacyPage() {
           <li>경찰청 사이버범죄 신고시스템 · 182 · <External href="https://ecrm.police.go.kr/">ecrm.police.go.kr</External></li>
           <li><External href="https://www.privacy.go.kr/">개인정보 포털</External>: 개인정보 권리행사·보호 안내</li>
         </ul>
-        <p>AdLens가 보유한 문의정보에 관한 요청은 제10항의 문의처로 접수할 수 있습니다. 네이버가 자체 관리하는 계정·서비스 기록은 네이버의 공식 권리행사 절차로 확인해야 하며, 운영자가 업체 내부 자료를 직접 삭제할 수 있다고 보장하지 않습니다.</p>
+        <p>AdLens 문의정보는 제10항의 문의처로, 네이버 자체 계정·서비스 기록은 네이버의 공식 권리행사 절차로 요청하세요.</p>
       </Section>
       <Section index={12}>
         <p>시행일: <strong>{publication.effectiveDate || '미정 · 정식 Production 반영 시 확정'}</strong></p>

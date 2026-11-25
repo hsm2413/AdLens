@@ -63,6 +63,24 @@ const out = process.env.ADLENS_QA_DIR || path.join(require('node:os').tmpdir(), 
     assert.match(policy, /미확정 · 정식 공개 전 확정/);
     assert.match(policy, /DPA 적용 여부/);
     assert.match(policy, /메일 본문·첨부의 국외 처리 범위/);
+    assert.deepEqual(await page.locator('#privacy-1 h3').allTextContents(), ['이용자 브라우저의 광고·캠페인 정보', '이메일 문의 정보', 'Vercel 접속정보']);
+    for (const fact of [
+      '광고 분석용 입력 데이터는 AdLens 운영자 서버로 전송되지 않습니다.',
+      '브라우저 저장소(localStorage)', '페이지 실행 메모리', '서버로 업로드하지 않습니다',
+      '기기 클립보드', '회원가입·로그인 없이', 'IP 주소, 요청 주소',
+      '광고·캠페인 데이터를 판매하거나 외부로 전송하지 않습니다',
+      '이메일 발송 자체를 모든 개인정보 처리에 대한 동의로 간주하지 않습니다',
+      '전체 보유기간은 확인 중', '위탁·제3자 제공 관계', '국외 처리 국가·수령자',
+      '수령자와 연락처', '거부 방법과 효과', '국외 수집·이전의 적용 범위와 법적 근거는 미확정',
+      'Noto Sans KR', 'Space Grotesk', 'Google Fonts 외부 서버에 요청하지 않습니다',
+      'localStorage 자체를 별도로 암호화하지는 않습니다', '계정 접근자 범위',
+      '추가 안전조치는 실제 적용 여부를 확인', '법령상 별도 동의나 안내',
+    ]) assert.ok(policy.includes(fact), 'preserved privacy fact: ' + fact);
+    const deadlines = await page.getByTestId('inquiry-deadlines').locator('li').allTextContents();
+    assert.match(deadlines[0], /10일 이내.*정당한 사유.*제한·거절/);
+    assert.match(deadlines[1], /지체 없이.*10일 이내.*삭제 제한 사유와 이의제기/);
+    assert.match(deadlines[2], /지체 없이.*10일 이내.*거절 사유와 이의제기/);
+    assert.match(deadlines[3], /지체 없이.*법률상 예외.*지체 없이/);
     pass('approved inquiry purpose, minimum data, retention/deletion, manual rights procedure and unresolved legal basis');
     for (const width of [360, 768, 1280]) {
       await page.setViewportSize({ width, height: 900 });
