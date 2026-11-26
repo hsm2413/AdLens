@@ -38,11 +38,11 @@ export default function PrivacyPage() {
   return <article className="mx-auto max-w-4xl px-5 py-8 sm:py-12 lg:px-8" data-testid="privacy-page">
     <p className="text-xs font-bold tracking-widest text-primary">ADLENS · PRIVACY</p>
     <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">개인정보처리방침</h1>
-    <p className="mt-4 text-sm leading-7 text-muted-foreground">AdLens는 개인이 운영하는 디지털 마케팅 성과 분석 서비스입니다. 광고 성과를 계산하는 브라우저 데이터와 웹사이트 접속 과정에서 외부 서비스가 처리하는 정보를 구분해 안내합니다.</p>
+    <p className="mt-4 text-sm leading-7 text-muted-foreground">AdLens는 황성민이 개인 운영하는 무료 디지털 마케팅 성과 분석 서비스입니다. 브라우저에서 처리하는 광고·캠페인 데이터, 운영자가 받는 문의 이메일, 외부 서비스의 접속·운영 정보를 구분해 안내합니다.</p>
     <p className="mt-2 text-sm text-muted-foreground">서비스명: AdLens · 시행일: <strong>{publication.effectiveDate || '미확정 · 정식 공개 전 확정'}</strong></p>
     {draft && <aside data-testid="privacy-draft" className="mt-6 rounded-xl border border-primary/25 bg-primary/5 p-5 text-sm leading-7">
       <strong className="block text-primary">검토용 초안 · 아직 시행되지 않았습니다</strong>
-      운영자명, 보호책임자와 문의 이메일은 확인되었습니다. 시행일과 외부 업체의 계약·보유기간·국외 이전 등 나머지 사항은 확인 중입니다. 확정된 개인정보처리방침이 아니며, 필수 항목 확인 전에는 운영 환경에 공개하지 않습니다.
+      운영자명, 보호책임자와 문의 운영 방침은 확인되었습니다. 시행일은 확정하지 않았으며, 실제 위탁·국외 이전의 적용 판단과 필요한 고지는 아직 완결되지 않았습니다. 이 문안은 정식 공개 승인을 받지 않은 검토용 초안입니다.
     </aside>}
     <nav aria-label="개인정보처리방침 목차" className="my-7 grid gap-2 rounded-2xl bg-muted p-5 sm:grid-cols-2">
       {sectionTitles.map((title, i) => <a key={title} href={'#privacy-' + (i + 1)} className="min-h-11 py-2 text-sm font-semibold text-primary rounded-md underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">{i + 1}. {title}</a>)}
@@ -65,34 +65,40 @@ export default function PrivacyPage() {
         <p>이름·전화번호·주민등록번호·신분증 사본·전체 캠페인 백업 파일을 모든 이용자에게 일괄 요구하지 않습니다. 문의에 불필요한 개인정보, 비밀번호·인증정보, 고객 정보 및 민감한 캠페인 자료를 보내지 마세요. 화면이나 파일이 필요하면 관련 부분만 보내고 식별정보를 가려 주세요.</p>
         <h3 className="font-semibold text-foreground">Vercel 접속정보</h3>
         <p>사이트를 열면 Vercel에 페이지·파일·글꼴을 요청합니다. 이때 IP 주소, 요청 주소, 브라우저·기기 관련 정보가 처리될 수 있습니다. 광고 분석용 입력 데이터의 전송과는 다릅니다.</p>
-        <p>Google Analytics 및 앱 자체의 방문자 추적·광고 스크립트는 현재 사용하지 않습니다.</p>
+        <p data-testid="visitor-operation-policy">AdLens는 이용자의 방문 행동을 추적하거나 이용자별 접속기록을 별도로 수집·관리하는 기능을 운영하지 않습니다. 사이트 제공 및 보안 유지 과정에서 호스팅 서비스인 Vercel이 일반적인 접속정보를 처리할 수 있습니다. Google Analytics 및 앱 자체의 방문자 추적·광고 스크립트는 사용하지 않습니다.</p>
+        <p data-testid="forward-operation-policy">앞으로도 무료·비회원 서비스를 유지하고 캠페인 데이터를 서버에 저장하지 않습니다. 방문자 추적·분석 및 광고 수익화를 도입하지 않으며, 이용자별 방문기록의 별도 수집·저장·관리와 접속정보의 별도 다운로드·외부 제공을 하지 않습니다. 서비스 운영에 필요한 배포 상태와 오류만 확인합니다. 이는 앞으로의 운영 방침이며, 과거 이용자나 접속기록이 전혀 없었다는 의미는 아닙니다.</p>
       </Section>
       <Section index={2}>
         <p><strong>서비스 기능:</strong> 브라우저에서 KPI 분석·성과 진단, 광고 예산 계산기, 캠페인 저장·수정·삭제·비교, 파일 백업을 제공합니다. 기능 사용에 이름·이메일·전화번호를 요구하지 않습니다.</p>
         <p data-testid="inquiry-purpose">이메일로 개인정보 열람·정정·삭제·처리정지 등 권리행사 요청과 AdLens 기능 오류·기술적 문제에 관한 문의를 접수하고 회신합니다. 받은 이메일 주소와 문의 내용은 해당 문의 처리에 사용하며, 광고·홍보 메시지 발송에 사용하지 않습니다. 광고 대행·마케팅 상담·영업 목적 문의를 위한 별도 접수 기능은 운영하지 않습니다.</p>
-        {draft && <p>문의 운영 정책은 확정되었으나, 권리행사 요청과 서비스 오류 문의의 목적별 법적 처리근거는 별도로 검토 중입니다.</p>}
+        <p data-testid="inquiry-basis">개인정보 열람·정정·삭제·처리정지 등 권리행사 요청은 개인정보 보호법 제15조제1항제2호에 따라 해당 법령상 의무를 이행하기 위해 불가피한 범위에서 처리합니다. 이용자가 요청한 서비스 오류·기술 문제의 해결과 회신은 같은 항 제6호의 요건을 충족하는 범위에서 회신 이메일 주소와 해결에 필요한 최소 문의정보를 처리합니다. 덜 침해적인 대안, 이용자의 합리적 기대와 권리 영향을 검토하고 문의 해결 범위를 넘지 않습니다. 광고·홍보에 이용하지 않으며 목적 달성 후 지체 없이 삭제합니다. 요건을 충족하지 않는 정보나 문의는 이 근거로 처리하지 않고 최소화 또는 별도 적법한 근거를 검토합니다.</p>
+        <p data-testid="inquiry-basis-limits">기술 문의의 처리는 서비스 오류 해결과 직접 관련되고 필요한 합리적 범위에서, 정당한 이익이 정보주체의 권리보다 명백히 우선하는 경우에 한합니다. 불필요한 고객 명단·타인의 개인정보·민감정보·신분증·인증정보·전체 백업을 이 근거만으로 처리하지 않습니다. 불필요 자료는 이용하지 않고 삭제하며, 필요한 경우 식별정보를 가린 최소 재현자료를 요청합니다. 이 문의 평가가 외부 서비스의 위탁·국외 이전 요건까지 대신하지는 않습니다.</p>
         <p>이메일 발송 자체를 모든 개인정보 처리에 대한 동의로 간주하지 않습니다.</p>
-        <p><strong>사이트 제공·보안:</strong> Vercel을 통해 사이트와 파일을 제공합니다. 접속·보안 정보의 구체적인 처리 범위는 제5항과 같이 확인 중입니다.</p>
+        <p><strong>사이트 제공·보안:</strong> Vercel을 통해 사이트와 파일을 제공합니다. 외부 업체가 자체 목적과 수단을 결정하는 처리는 제5항에서 운영자 책임의 처리와 구분합니다.</p>
         <Reviewed text={publication.processingBasis} />
       </Section>
       <Section index={3}>
         <p><strong>브라우저 데이터:</strong> 자동 만료 시간은 없습니다. 이용자가 삭제하거나 브라우저가 사이트 데이터를 정리할 때 제거됩니다. 시크릿 모드·저장 공간 정책에 따라 더 일찍 삭제될 수 있습니다.</p>
         <p>다운로드한 파일과 복사한 클립보드 내용은 이용자의 기기·앱 설정에 따릅니다. 웹사이트에서 캠페인을 삭제해도 이미 내려받은 파일까지 삭제되지는 않습니다.</p>
         <p data-testid="inquiry-retention"><strong>문의 메일:</strong> 문의 처리에 필요한 범위에서 보유하며, 처리가 완료되어 목적을 달성하면 지체 없이 삭제합니다. 법령상 보존 의무 등 추가 보관할 적법한 사유가 있는 경우에는 목적·근거·범위를 별도로 검토합니다. 모든 문의에 일률적인 30일·3년·5년 보관기간을 적용하지 않습니다.</p>
-        <p data-testid="vercel-retention"><strong>Vercel 기록:</strong> 공식 개인정보 안내는 법적·계약상 의무 등 정당한 목적에 필요한 최소 기간 보관하고, 필요가 없어지면 삭제하거나 익명화한다고 설명합니다. 백업 등 삭제가 어려운 정보는 안전하게 보관한다고 안내합니다. AdLens 접속·보안 기록과 백업의 전체 보유기간은 확인 중입니다. Hobby의 런타임 로그 조회·보관 한도를 모든 기록의 삭제 시점으로 볼 수는 없습니다. <External href="https://vercel.com/legal/privacy-notice">Vercel 개인정보 안내</External></p>
-        <p><strong>네이버 자체 기록:</strong> 자체 기록·백업의 전체 보유기간은 확인 중입니다. 위 브라우저·문의 메일 기준과 구분합니다.</p>
+        <p data-testid="vercel-retention"><strong>Vercel 자체 기록:</strong> 공식 개인정보 안내는 법적·계약상 의무 등 정당한 목적에 필요한 최소 기간 보관하고, 필요가 없어지면 삭제하거나 익명화한다고 설명합니다. 백업 등 삭제가 어려운 정보는 안전하게 보관한다고 안내합니다. 이 업체 자체 기준을 AdLens 문의정보의 보유기간으로 적용하지 않습니다. Hobby의 런타임 로그 조회·보관 한도를 모든 기록의 삭제 시점으로 볼 수는 없습니다. <External href="https://vercel.com/legal/privacy-notice">Vercel 개인정보 안내</External></p>
+        <p data-testid="naver-retention"><strong>네이버 자체 기록:</strong> 자체 목적의 기록은 네이버의 공식 보유·삭제 기준에 따릅니다. 운영자가 메일함에서 삭제한 때와 네이버 백업에서 사본이 삭제되는 때는 다를 수 있습니다. 이를 운영자의 문의 보유기간으로 적용하지 않습니다. <External href="https://policy.naver.com/rules/privacy.html">네이버 개인정보처리방침</External></p>
         <Reviewed text={publication.providerRetention} />
       </Section>
       <Section index={4}>
         <p>AdLens는 광고·캠페인 데이터를 판매하거나 외부로 전송하지 않습니다. 이용자 행동을 집계한 분석 데이터를 외부 분석업체에 정기 전송하는 기능도 없습니다. 다운로드·복사한 결과를 다른 사람에게 전달할지는 이용자가 결정합니다.</p>
-        <p data-testid="hosting-data-flow">사이트에 접속하면 Vercel이 접속정보를, 문의 메일을 보내면 네이버가 메일 정보를 처리할 수 있습니다. 이는 앱의 광고·캠페인 데이터 전송과 별개입니다. 각 처리의 위탁·제3자 제공 관계는 확인 중입니다(제5항). 제3자 제공이 전혀 없거나 모든 외부 처리가 위탁이라고 확정하지 않습니다.</p>
+        <p>문의정보를 광고·홍보 목적으로 제공하거나 다른 이메일 주소로 자동 전달하지 않습니다.</p>
+        <p data-testid="hosting-data-flow">사이트에 접속하면 Vercel이 접속정보를, 문의 메일을 보내면 네이버가 메일 정보를 처리할 수 있습니다. 이는 앱의 광고·캠페인 데이터 전송과 별개입니다. 외부 업체의 자체 처리와 운영자 책임의 처리는 제5항에서 구분합니다. 제3자 제공이 전혀 없거나 모든 외부 처리가 위탁이라고 확정하지 않습니다.</p>
         <Reviewed text={publication.thirdPartyDisclosure} />
       </Section>
       <Section index={5}>
         <p><strong>Vercel (웹사이트 호스팅):</strong> AdLens는 사이트와 파일을 제공하기 위해 Vercel Hobby를 이용합니다.</p>
         <p data-testid="vercel-visitor-data">Vercel은 공식 안내에서 고객 사이트 방문자의 IP 주소, IP 기반 추정 위치(도시·국가), 시스템 구성정보를 처리한다고 설명합니다. 브라우저·기기 정보와 요청·접속 기록도 처리될 수 있습니다. 이는 사이트 제공·유지보수·문제 해결 및 보안 등의 목적에 사용될 수 있습니다. <External href="https://vercel.com/legal/privacy-notice">Vercel 개인정보 안내</External></p>
+        <p>Vercel이 자체 목적과 수단을 정해 처리하는 시스템·보안·서비스 운영 정보는 운영자를 대신하는 업무와 구분합니다. 이 구분이 모든 호스팅 처리를 독립 수집으로 판단한다는 뜻은 아닙니다. 자체 처리에 관한 권리행사는 <External href="https://datarequest.vercel.com/">Vercel Privacy Request Center</External>를 이용할 수 있습니다.</p>
         {draft && <p data-testid="vercel-legal-review"><strong>추가 확인:</strong> 공식 DPA는 Enterprise·Pro의 처리자 업무를 적용 대상으로 명시합니다. 이 문서만으로 Hobby의 DPA 적용 여부를 확정하지 않습니다. AdLens 접속정보에 대한 법적 역할과 위탁·제3자 제공 관계, 실제 국외 처리 국가·수령자는 확인 중입니다. 회사 소재지나 인프라 위치를 실제 처리 국가로 단정하지 않습니다.</p>}
-        <p><strong>네이버 메일:</strong> 문의 수신·회신에 이용합니다. AdLens와 네이버의 계약상 처리위탁 관계, 메일 본문·첨부의 국외 처리 범위 및 제공업체 내부 백업의 전체 삭제기간은 아직 확인 중입니다. <External href="https://policy.naver.com/rules/privacy.html">네이버 개인정보처리방침</External></p>
+        <p><strong>네이버 메일:</strong> 문의 수신·보관·회신에 이용합니다. 운영자는 문의 목적과 운영자가 관리하는 메일의 삭제를 결정합니다. 네이버의 자체 계정·보안·서비스 기록은 이 문의 처리와 구분합니다. <External href="https://policy.naver.com/rules/privacy.html">네이버 개인정보처리방침</External> 및 <External href="https://help.naver.com/">네이버 고객센터</External>의 공식 권리행사 안내를 이용할 수 있습니다. 외부 정책이 적용된다는 이유로 운영자가 받은 문의정보에 대한 책임이 없어지지는 않습니다.</p>
+        {draft && <p data-testid="provider-review"><strong>검토용 초안의 남은 사항:</strong> 운영자를 대신하는 호스팅·메일 업무의 실제 처리위탁 해당 여부와 적용 계약, 메일 본문·첨부의 국외 처리 범위 및 해당하는 필수 고지는 아직 완결되지 않았습니다. 업체 자체 기록 전체를 알아야 한다는 의미는 아니며, 실제 적용되는 위탁·국외 이전 요건을 공식 정책 링크만으로 충족했다고 간주하지 않습니다.</p>}
+        <p><strong>국외 처리의 구분:</strong> 앱의 광고·캠페인 입력값을 국외 서버로 업로드하지 않습니다. 해외 업체가 자체 목적에 따라 이용자로부터 직접 수집하는 경우와 운영자가 개인정보를 국외로 제공·위탁·보관하는 경우는 구분합니다. Vercel은 미국 및 다른 운영 지역에서 처리할 수 있다고 안내하지만, 이 일반 안내가 AdLens에 적용되는 국외 이전 고지를 대신하지는 않습니다.</p>
         <p><strong>자체 호스팅 글꼴:</strong> Noto Sans KR와 Space Grotesk은 Vercel에서 사이트 파일과 함께 제공합니다. Google Fonts 외부 서버에 요청하지 않습니다.</p>
         <Reviewed text={publication.processors} />
         {draft && <p><strong>공개 전 확인:</strong> 국외 수집·이전의 적용 범위와 법적 근거는 미확정입니다. 해당하는 항목·국가·시기·방법·수령자와 연락처·이용 목적과 기간·거부 방법과 효과를 확인한 뒤 확정합니다.</p>}
@@ -105,7 +111,7 @@ export default function PrivacyPage() {
       </Section>
       <Section index={7}>
         <p>이용자는 현재 기기에서 저장 캠페인을 열람·수정·삭제하고 JSON으로 내보낼 수 있습니다. 회원 계정이나 서버에 저장된 캠페인 데이터가 없으므로 운영자가 이용자의 localStorage를 원격으로 열람·수정·삭제·복구할 수 없습니다.</p>
-        <p>본인 또는 정당한 대리인은 제10항의 이메일로 열람, 정정·삭제, 처리정지, 동의 철회를 요청할 수 있습니다. 운영자가 직접 확인·처리합니다.</p>
+        <p>본인 또는 정당한 대리인은 제10항의 이메일로 열람, 정정·삭제, 처리정지 등을 요청할 수 있습니다. 동의에 근거한 처리가 있는 경우 동의 철회도 요청할 수 있습니다. 운영자가 직접 확인·처리합니다.</p>
         <ol data-testid="inquiry-procedure" className="list-decimal space-y-2 pl-5">
           <li>이메일로 요청을 접수하고 문의 유형과 요청 범위를 확인합니다.</li>
           <li>권리행사 요청은 본인 또는 정당한 대리인인지 확인합니다. 추가 확인이 필요할 때에는 요청에 필요한 최소한의 정보만 확인합니다.</li>
@@ -131,6 +137,7 @@ export default function PrivacyPage() {
       <Section index={9}>
         <p>서비스는 HTTPS로 제공되지만 localStorage 자체를 별도로 암호화하지는 않습니다. 기기·브라우저에 접근할 수 있는 사람에게 저장 데이터가 노출될 수 있으므로 공용 기기에서는 사용 후 사이트 데이터를 정리하세요.</p>
         <Reviewed text={publication.safetyMeasures} />
+        <p>운영자는 Vercel 팀의 AI Model Training 설정을 직접 OFF로 변경했으며 이 상태를 유지합니다. 프로젝트별 학습 토글은 표시되지 않는 상태로 확인했습니다. 이 설정은 일반 호스팅·보안 처리가 중단되거나 과거 공유가 소급 취소됐다는 뜻이 아닙니다.</p>
         <p>JSON 복원 시 파일 크기·구조·값을 검증합니다. 개인정보 유출 등 사고가 발생하여 법정 통지·신고 의무가 적용되는 경우 해당 절차에 따라 대응합니다. {draft && '추가 안전조치는 실제 적용 여부를 확인한 뒤 반영합니다.'}</p>
       </Section>
       <Section index={10}>
@@ -151,7 +158,7 @@ export default function PrivacyPage() {
           <li>경찰청 사이버범죄 신고시스템 · 182 · <External href="https://ecrm.police.go.kr/">ecrm.police.go.kr</External></li>
           <li><External href="https://www.privacy.go.kr/">개인정보 포털</External>: 개인정보 권리행사·보호 안내</li>
         </ul>
-        <p>AdLens 문의정보는 제10항의 문의처로, 네이버 자체 계정·서비스 기록은 네이버의 공식 권리행사 절차로 요청하세요.</p>
+        <p>AdLens 문의정보는 제10항의 문의처로, 외부 업체가 자체 처리하는 정보는 제5항의 공식 권리행사 경로로 문의할 수 있습니다. 운영자 책임에 해당하는 요청을 외부 업체에만 떠넘기지는 않습니다.</p>
       </Section>
       <Section index={12}>
         <p>시행일: <strong>{publication.effectiveDate || '미정 · 정식 Production 반영 시 확정'}</strong></p>
