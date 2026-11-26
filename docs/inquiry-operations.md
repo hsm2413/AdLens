@@ -81,3 +81,7 @@ Hobby DPA 적용, 위탁/제3자 제공 관계, CDN·접속·보안 로그 전�
 - 영44조: https://law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lspttninfSeq=67080
 - 영42·46조 및 현행 시행령: https://www.law.go.kr/법령/개인정보보호법시행령
 - 개인정보보호위원회2026 작성지침: https://www.privacy.go.kr/front/bbs/bbsView.do?bbsNo=BBSMSTR_000000000049&bbscttNo=20885
+
+## 2026-11-27 처리근거 평가안 채택
+
+운영자는 기술 문의의 정당한 이익 평가안 채택 및 요건 검토를 승인했다. 실제 접수 시 [평가 문서](inquiry-legitimate-interest-assessment.md)의 최소 항목·대안·권리 영향·예외 체크를 적용한다. 모든 문의의 적법성이나 처리방침 공개 승인으로 확대하지 않는다. 기존 삭제·권리행사 절차는 유지한다.

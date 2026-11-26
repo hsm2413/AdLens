@@ -1,5 +1,7 @@
 # 광고 미도입 전환 및 개인정보 공개 준비 후속 검토
 
+> 최신 상태: 아래 2026-11-27 운영자 결정 및 구현 갱신을 우선 참조한다. 팀 학습 OFF는 운영자 확인 사실이며 이전 ON 관찰과 광고 제거 전 목록은 과거 이력이다.
+
 최초 검토일: 2026-11-26 / 중단 전 확인 결과 기록: 2026-11-27. 기준: feature/adsense-privacy, 153eca48ef2fbbe0e2772b91bffdcacf6a238b92, Draft PR #5.
 
 ## 이번 결정과 보존 범위
@@ -116,3 +118,25 @@ NAVER 삭제 도움말(아래)은 삭제/복구 동작에 관한 자료다. 제�
 당시 연결 도구가 반환한 Preview는 `https://ad-lens-n1fspg1h9-crazy2413-4702.vercel.app` (READY)다. 위 문서 작업의 새 배포가 아니며 이 URL에서 위 로컬 브라우저 회귀를 실행한 것은 아니다.
 
 2026-11-27 문서 반영: 기존 결과를 보존하고 diff 범위·문서 링크·공개 설정 유지 여부만 검사한다. 소스코드 변경이 없으므로 전체 자동 테스트·TypeScript·빌드·브라우저 검사를 로컬에서 반복하지 않는다. 사용자가 승인한 Commit·Push 이후의 GitHub Actions 및 자동 Preview 결과는 PR #5와 최종 보고에 기록한다. Draft 유지, main 병합·Production 배포·Release·설정 변경 없음. AI 학습 설정 변경, 광고 코드 정리, 기술 문의 평가안 채택 및 정식 공개는 별도 결정 사항이다.
+
+## 2026-11-27 운영자 결정 및 구현 갱신
+
+운영자는 팀 Improve models with my data를 직접 OFF로 변경했다고 확인했다. 이후 프로젝트별 토글은 표시되지 않는다고 별도로 보고했다. 에이전트가 변경·재조회한 사실은 아니며 프로젝트 개별 토글을 OFF로 조작했다고 기록하지 않는다. 팀 설정을 다시 ON으로 바꾸지 않는다.
+
+[Vercel 공식 안내](https://vercel.com/changelog/updates-to-terms-of-service-march-2026)는 팀 단위 거부 및 향후 공유 중단을 설명하고, 프로젝트별 선택은 팀 공유가 켜진 경우에 안내한다. 이에 따라 팀 차원의 거부가 적용되는 것으로 해석한다. 과거 공유의 소급 취소나 일반 호스팅·보안 처리가 중단됐다는 뜻은 아니다. 다른 팀 프로젝트에도 영향을 주는 팀 설정이며 localStorage 캠페인 전송 여부와는 별개다.
+
+기술 문의 정당한 이익 평가안 채택·요건 검토를 운영자가 승인했다. [평가 및 문안 후보](inquiry-legitimate-interest-assessment.md)에 조건·예외·최소화 및 처리근거 후보를 기록했다. 이전 미승인 표기는 당시 이력으로 보존한다. 현재도 5개 설정 필드·시행일 공란, draft/reviewed:false 및 공개 차단 유지.
+
+광고 정리 구현: 미사용 adsense.ts 및 로더 mock 제거, publication.ts의 광고 타입·검증·계정 메타·동적 seller 생성 제거. 개인정보 가드와 Preview noindex 유지. public/ads.txt의 주석만 있는 정적 파일을 개발·Preview·향후 Production에 공통 제공하며 기존 Vercel text/plain 및 자체 경로 유지. no-advertising.ts는 레거시 설정 거부만 수행한다. ADSENSE_MODE=off/미설정은 호환되지만 verify/live/auto 및 남은 계정·seller 값은 거절한다. 환경변수 예제에서 계정 설정 제거. 정상 광고 분석 용어·화면·저장 로직 변경 없음. 과거 준비 계획은 실행하지 않는 이력이다.
+
+테스트 변경: 공개/광고 38개 중 광고 구현 전용 21개를 삭제하고 가드 독립성·잘못된 이메일·레거시 설정 거부·정적 ads.txt 검사 12개로 대체해 29개가 되었다. 나머지 127개 유지, 전체 156개. 브라우저의 광고·추적·CMP·외부 Fonts 부재 검사는 보존한다.
+
+### 중단 후 최종 검증
+
+- 4261803 기준 로컬 미커밋 12개(수정8, 삭제1, 신규3)를 보존했다. 원격 동일, 충돌 없음. 중단 전 구현을 다시 작성하지 않았다.
+- 중단 전 전체 단위156개, TypeScript, Preview 최적화 빌드 통과 기록과 현재 코드가 일치한다. 이후 실행 코드 변경 없어 반복하지 않았다.
+- 중단 당시 실행 중이던 로컬 Chrome 결과 회수: privacy9그룹·smoke24그룹 모두 exit0. 12항/목차/앵커/직접접근/새로고침/noindex/mailto/푸터, 360·768·1280px, localStorage/복원/캠페인/CSV/JSON/KPI/진단/예산 확인.
+- privacy 검사에서 실제 /ads.txt HTTP200, text/plain, 주석만 있음, pub ID/HTML 없음 확인. 광고 메타/스크립트 부재 및 광고·GA·CMP·Google Fonts 대상 요청0건.
+- 이전 Production draft 및 verify 빌드 거부 통과를 보존. 추가 실제 빌드에서도 live/auto/ADSENSE_PUBLISHER_ID/ADSENSE_ADS_TXT_LINE 각각 거부 확인. 실패가 의도된 검사이며 성공 배포를 실행하지 않음.
+- publicationErrors 함수 내용은 줄바꿈 정규화 후 기존과 동일. 최초 문자 비교는 CRLF/LF 차이로 실패했으나 정규화 후 통과, 로직 수정 없음. config/페이지/컴포넌트/계산/저장/워크플로 변경 없음.
+- 별도 커서203사례·실물 모바일·Safari/Firefox·OS 메일 발송은 이번 범위에서 미실행. 새 원격 Preview 및 CI 결과는 PR #5에 최종 기록한다.

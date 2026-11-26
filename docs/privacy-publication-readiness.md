@@ -103,3 +103,7 @@ privacy-generator-adaptation.md의 비교 결과를 유지한다. 마케팅 미�
 - 최적화 로컬5180/격리 Chrome: browser-privacy9그룹·browser-smoke24그룹 완료/exit0 확인. 8경로/360·768·1280px, 목차/앵커/메일/푸터, localStorage, KPI/진단/예산/캠페인/CSV/JSON, 외부 Fonts/광고/추적 요청 없음 포함.
 - 실제 메일 발송·OS 메일 앱·실물 모바일/Safari/Firefox 미검증. 커서 전용203사례/글꼴 전용24화면은 이번 변경에서 재실행하지 않았으며 이전 통과 결과와 구분.
 - 최종 SHA·GitHub 검사·새 Preview 결과는 기존 Draft PR #5에 기록한다. 코드 외 추가 법률 조사나 업체 문의 없이 기존 검토를 보존했다.
+
+## 2026-11-27 승인 후 갱신
+
+팀 학습 OFF는 운영자 직접 확인, 프로젝트 토글은 미표시. 과거 ON 관찰은 이력이다. 정당한 이익 평가안 채택과 광고 잔존 코드 제거를 승인받아 구현했다. 상세 사실 구분·공식 근거·구현·테스트 변경은 [후속 검토](no-ads-privacy-followup.md), 조건부 처리근거 후보는 [평가 문서](inquiry-legitimate-interest-assessment.md) 참조. 공개 필드·draft 가드는 유지한다.

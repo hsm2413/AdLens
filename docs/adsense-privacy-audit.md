@@ -211,3 +211,7 @@ Privacy Notice/Terms/DPA/Runtime Logs와 2026 작성지침을 확인했다. 공�
 ## 2026-11-26 공개 준비 인계 검토
 
 원격3373845의6개 커밋을 fast-forward로 보존했다. 7개 내부 검토 필드별 판단과 12항 점검은 docs/privacy-publication-readiness.md 참조. rightsProcedure에는 기존 이메일 이의제기 절차, safetyMeasures에는 이미 확정된 메일 보안 사실만 반영했다. 나머지5개 법적/외부 처리 필드·시행일은 미확정이며 draft/reviewed:false/Production 차단 유지. 추가 업체 문의·전화 상담은 하지 않고 그 자체를 필수 조건으로 두지 않는다.
+
+## 2026-11-27 승인 후 갱신
+
+팀 학습 OFF는 운영자 직접 확인, 프로젝트 토글은 미표시. 과거 ON 관찰은 이력이다. 정당한 이익 평가안 채택과 광고 잔존 코드 제거를 승인받아 구현했다. 상세 사실 구분·공식 근거·구현·테스트 변경은 [후속 검토](no-ads-privacy-followup.md), 조건부 처리근거 후보는 [평가 문서](inquiry-legitimate-interest-assessment.md) 참조. 공개 필드·draft 가드는 유지한다.
