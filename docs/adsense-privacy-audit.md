@@ -203,3 +203,7 @@ Vercel Preview 결과와 최신 커밋/CI는 PR 본문에 최종 기록. 실제 
 ## 2026-11-25 Vercel 공식 문서 재검토
 
 Privacy Notice/Terms/DPA/Runtime Logs와 2026 작성지침을 확인했다. 공개 DPA의 Enterprise·Pro 범위는 확인했지만 Hobby 적용 및 한국법상 역할·국외 이전·전체 기간은 미확정이다. 제3~5항에 확인된 데이터 흐름과 일반 기준을 반영했다. 날짜·근거·분류표·공개 전 조치는 docs/vercel-privacy-review.md 참조. 과거 기록의 미확정 항목은 이 구체화된 결과와 함께 읽으며, 해결된 것으로 간주하지 않는다.
+
+## 2026-11-26 공개 준비 인계 검토
+
+원격3373845의6개 커밋을 fast-forward로 보존했다. 7개 내부 검토 필드별 판단과 12항 점검은 docs/privacy-publication-readiness.md 참조. rightsProcedure에는 기존 이메일 이의제기 절차, safetyMeasures에는 이미 확정된 메일 보안 사실만 반영했다. 나머지5개 법적/외부 처리 필드·시행일은 미확정이며 draft/reviewed:false/Production 차단 유지. 추가 업체 문의·전화 상담은 하지 않고 그 자체를 필수 조건으로 두지 않는다.

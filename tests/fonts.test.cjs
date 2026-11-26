@@ -49,7 +49,7 @@ test('all Korean syllables covered at all five existing weights', () => {
 test('draft and unconfirmed policy values remain unchanged', () => {
   const config = JSON.parse(fs.readFileSync(path.join(root, 'config/publication.json')));
   assert.equal(config.status, 'draft'); assert.equal(config.reviewed, false);
-  for (const key of ['effectiveDate', 'processingBasis', 'providerRetention', 'thirdPartyDisclosure', 'processors', 'internationalTransfers', 'rightsProcedure', 'safetyMeasures']) assert.equal(config[key], '');
+  for (const key of ['effectiveDate', 'processingBasis', 'providerRetention', 'thirdPartyDisclosure', 'processors', 'internationalTransfers']) assert.equal(config[key], '');
   assert.match(fs.readFileSync(path.join(root, '.env.example'), 'utf8'), /^ADSENSE_MODE=off$/m);
 });
 console.log(`${count} font checks passed`);

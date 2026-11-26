@@ -21,6 +21,15 @@ const verify = { mode: 'verify', publisherId: 'ca-pub-0000000000000000', adsTxtL
 const approved = { ...draft, status: 'published', reviewed: true, operatorName: 'Fixture Operator', privacyOfficer: 'Fixture Officer', contactEmail: 'fixture@invalid.test', effectiveDate: '2026-11-19', processingBasis: 'Reviewed fixture', providerRetention: 'Reviewed fixture', thirdPartyDisclosure: 'Reviewed fixture', processors: 'Reviewed fixture', internationalTransfers: 'Reviewed fixture', rightsProcedure: 'Reviewed fixture', safetyMeasures: 'Reviewed fixture' };
 test('draft allowed in Preview', () => assert.doesNotThrow(() => assertPublication(draft, off, 'preview')));
 test('draft blocked in Production even with ads off', () => assert.throws(() => assertPublication(draft, off, 'production'), /blocked/));
+test('confirmed operational fields do not approve unresolved legal fields', () => {
+  assert.match(draft.rightsProcedure, /이의.*문의 이메일.*재검토/);
+  assert.match(draft.safetyMeasures, /2단계 인증.*자동 전달하지 않으며.*별도 백업을 사용하지 않습니다/);
+  assert.match(draft.safetyMeasures, /계정 접근자 범위나 제공업체 내부 사본의 부재를 보장하지 않습니다/);
+  for (const field of ['processingBasis', 'providerRetention', 'thirdPartyDisclosure', 'processors', 'internationalTransfers']) {
+    assert.equal(draft[field], '');
+    assert.ok(publicationErrors({ ...draft, status: 'published', reviewed: true, effectiveDate: '2026-11-26' }).includes('Missing reviewed field: ' + field));
+  }
+});
 test('completed fixture passes publication guard', () => assert.deepEqual(publicationErrors(approved), []));
 for (const field of Object.keys(approved).filter(x => !['status', 'reviewed'].includes(x))) {
   test('Production rejects missing ' + field, () => assert.throws(() => assertPublication({ ...approved, [field]: '' }, off, 'production')));

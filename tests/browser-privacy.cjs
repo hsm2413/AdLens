@@ -55,6 +55,8 @@ const out = process.env.ADLENS_QA_DIR || path.join(require('node:os').tmpdir(), 
     assert.equal(await page.getByTestId('inquiry-procedure').locator('li').count(), 5);
     assert.equal(await page.getByTestId('inquiry-deadlines').locator('li').count(), 4);
     const policy = await page.getByTestId('privacy-page').innerText();
+    assert.match(await page.locator('#privacy-7').innerText(), /제10항의 문의 이메일로 재검토를 요청/);
+    assert.equal(await page.locator('#privacy-9').getByText('개인정보 관련 문의를 받는 네이버 메일 계정에는 2단계 인증을 적용했습니다.', { exact: false }).count(), 1);
     // The policy generator's generic terms must not override AdLens's real operation.
     assert.match(await page.locator('#privacy-2').innerText(), /광고·홍보 메시지 발송에 사용하지 않습니다/);
     assert.match(await page.locator('#privacy-4').innerText(), /집계한 분석 데이터를 외부 분석업체에 정기 전송하는 기능도 없습니다/);
