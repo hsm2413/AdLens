@@ -85,7 +85,7 @@ export default function PrivacyPage() {
       </Section>
       <Section index={4}>
         <Reviewed text={publication.thirdPartyDisclosure} />
-        <p data-testid="hosting-data-flow">사이트 접속정보와 문의 메일의 외부 처리는 제5항에서 구분합니다. 캠페인 미전송을 모든 개인정보의 제3자 제공이 전혀 없다는 뜻으로 확대하지 않습니다.</p>
+        <p data-testid="hosting-data-flow">현재 운영자는 보유한 이용자 개인정보를 독립적인 이용 목적의 제3자에게 별도로 제공하는 업무를 운영하지 않습니다. Vercel이 직접 처리하는 접속정보와 네이버의 메일 저장·전달 업무는 제5항에서 별도로 설명합니다. 이 안내는 외부 업체의 개인정보 처리가 없다는 뜻은 아닙니다.</p>
       </Section>
       <Section index={5}>
         <table className="w-full table-fixed text-left" data-testid="provider-table">
@@ -101,7 +101,7 @@ export default function PrivacyPage() {
         <p data-testid="provider-processing">{publication.processors}</p>
         <p>네이버 자체 정보의 권리행사는 <External href="https://help.naver.com/">네이버 고객센터</External>의 안내를 이용할 수 있습니다. 외부 서비스를 이용해도 운영자가 받은 문의정보에 대한 책임은 유지됩니다.</p>
         <p data-testid="international-transfers">{publication.internationalTransfers}</p>
-        {draft && <aside data-testid="provider-review" className="rounded-xl border border-primary/25 bg-primary/5 p-4"><strong>정식 공개 전 남은 사항:</strong> 네이버 메일의 위탁 문서·관리 요건과 고객 지시 호스팅 처리의 적용 범위, 해당 국외 이전의 요건·고지는 아직 완결되지 않았습니다. 공식 정책 링크만으로 충족했다고 간주하지 않으며, 이 사항과 최종 공개 승인 전에는 정식 공개하지 않습니다.</aside>}
+        {draft && <aside data-testid="provider-review" className="rounded-xl border border-primary/25 bg-primary/5 p-4"><strong>검토용 초안:</strong> 호스팅 접속 처리와 문의 메일 저장·전달 업무에 적용되는 위탁 관계 및 문서·관리 요건, 해당 국외 이전의 요건·고지는 아직 확정되지 않았습니다. 공식 정책 링크만으로 충족했다고 간주하지 않으며, 필요한 요건과 최종 공개 승인 전에는 정식 공개하지 않습니다.</aside>}
         <p><strong>자체 호스팅 글꼴:</strong> Noto Sans KR와 Space Grotesk은 사이트 파일과 함께 제공합니다. Google Fonts 외부 서버에 요청하지 않습니다.</p>
       </Section>
       <Section index={6}>

@@ -24,10 +24,21 @@ test('confirmed operational fields do not approve unresolved legal fields', () =
   assert.match(draft.safetyMeasures, /2단계 인증.*자동 전달하지 않으며.*별도 백업을 사용하지 않습니다/);
   assert.match(draft.safetyMeasures, /계정 접근자 범위나 제공업체 내부 사본의 부재를 보장하지 않습니다/);
   for (const field of ['processingBasis', 'providerRetention', 'thirdPartyDisclosure', 'processors', 'internationalTransfers']) assert.ok(draft[field].trim());
-  assert.equal(draft.legalReview.naverProcessing.applicability, 'applicable');
+  assert.equal(draft.legalReview.naverProcessing.applicability, 'unknown');
   const errors = publicationErrors({ ...draft, status: 'published', reviewed: true, effectiveDate: '2026-11-26' });
   assert.ok(errors.includes('Unmet requirement: naverProcessing.contract'));
+  assert.ok(errors.includes('Unresolved applicability: naverProcessing'));
   assert.ok(errors.includes('Unresolved applicability: vercelTransfer'));
+});
+test('no separate disclosure does not approve hosting or mail processing', () => {
+  assert.equal(draft.legalReview.serviceDisclosure.applicability, 'not_applicable');
+  assert.deepEqual(draft.legalReview.serviceDisclosure.requirements, { basis: 'not_applicable', disclosure: 'not_applicable' });
+  const errors = publicationErrors({ ...draft, status: 'published', reviewed: true, effectiveDate: '2026-11-27' });
+  assert.ok(!errors.some(error => error.includes('serviceDisclosure')));
+  for (const scope of ['vercelProcessing', 'vercelTransfer', 'naverProcessing', 'naverTransfer']) {
+    assert.ok(errors.includes('Unresolved applicability: ' + scope));
+    for (const key of reviewRequirements[scope]) assert.ok(errors.includes('Unmet requirement: ' + scope + '.' + key));
+  }
 });
 test('completed fixture passes publication guard', () => assert.deepEqual(publicationErrors(approved), []));
 for (const field of Object.keys(approved).filter(x => !['status', 'reviewed', 'legalReview'].includes(x))) {

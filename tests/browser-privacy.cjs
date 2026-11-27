@@ -74,16 +74,17 @@ const out = process.env.ADLENS_QA_DIR || path.join(require('node:os').tmpdir(), 
     assert.doesNotMatch(policy, /세부 처리 절차는 정식 공개 전에 확정합니다|향후 광고|AdSense|CMP|맞춤형 광고|광고 제공업체/);
     assert.match(policy, /미확정 · 정식 공개 전 확정/);
     const retention = await page.getByTestId('provider-retention').innerText();
-    assert.match(retention, /업체의 공식 보유·삭제 기준.*문의정보의 보유기간으로 적용하지 않습니다.*메일함에서 삭제한 때.*백업에서 사본이 삭제되는 때는 다를 수.*Runtime Logs 한도를 모든/);
+    assert.match(retention, /업체의 공식 보유·삭제 기준.*문의정보의 보유기간으로 적용하지 않습니다.*메일함에서 삭제한 때.*백업에서 사본이 삭제되는 때는 다를 수.*종류와 처리 목적에 따라 보유 기준이 다를 수/);
+    assert.match(await page.getByTestId('hosting-data-flow').innerText(), /독립적인 이용 목적의 제3자에게 별도로 제공하는 업무를 운영하지 않습니다.*직접 처리하는 접속정보.*메일 저장·전달.*외부 업체의 개인정보 처리가 없다는 뜻은 아닙니다/);
     const table = page.getByTestId('provider-table');
     assert.equal(policy.split('Vercel은 미국 및 기타 운영 지역에서 개인정보를 처리할 수 있습니다.').length - 1, 1);
     assert.match(await page.getByTestId('vercel-processing-regions').innerText(), /개인정보 수집, 처리, 이용 및 보유.*공식 개인정보 안내.*일반적인 처리지역 안내.*국외 이전 국가가 확정됐다는 의미는 아닙니다/);
     assert.equal(await table.locator('tbody tr').count(), 2);
     assert.match(await table.innerText(), /Vercel Inc.*호스팅.*네이버 주식회사.*수신·보관·회신/s);
     assert.match(await page.getByTestId('vercel-visitor-data').innerText(), /IP 주소.*IP 기반 추정 위치.*시스템 구성정보.*독립 처리 범위를 운영자 지시.*확대하지 않습니다/);
-    assert.match(await page.getByTestId('provider-processing').innerText(), /해당 경로의 처리위탁은 해당하지 않습니다.*위탁 관리 대상으로 분류.*목적 달성 후.*삭제.*자체 계정·보안·서비스/);
+    assert.match(await page.getByTestId('provider-processing').innerText(), /해당 경로의 처리위탁은 해당하지 않습니다.*네이버 메일을 통해 수신·보관·회신.*삭제는 AdLens 운영자가 결정.*자체 계정·보안·서비스/);
     assert.match(await page.getByTestId('international-transfers').innerText(), /해당 경로의 국외 이전은 해당하지 않습니다.*직접 수집.*운영자가 보유정보.*확대하지 않습니다/);
-    assert.match(await page.getByTestId('provider-review').innerText(), /위탁 문서·관리 요건.*국외 이전.*완결되지 않았습니다.*정책 링크만으로 충족했다고 간주하지 않으며/);
+    assert.match(await page.getByTestId('provider-review').innerText(), /위탁 관계 및 문서·관리 요건.*국외 이전.*확정되지 않았습니다.*정책 링크만으로 충족했다고 간주하지 않으며/);
     const config = require('../artifacts/adlens/config/publication.json');
     for (const field of ['processingBasis', 'providerRetention', 'thirdPartyDisclosure', 'processors', 'internationalTransfers']) {
       assert.equal(policy.split(config[field]).length - 1, 1, field + ' rendered exactly once');
