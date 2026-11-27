@@ -73,22 +73,20 @@ const out = process.env.ADLENS_QA_DIR || path.join(require('node:os').tmpdir(), 
     assert.match(policy, /자동 전달하지 않으며.*별도로 다운로드하거나 별도 백업을 사용하지 않습니다/);
     assert.doesNotMatch(policy, /세부 처리 절차는 정식 공개 전에 확정합니다|향후 광고|AdSense|CMP|맞춤형 광고|광고 제공업체/);
     assert.match(policy, /미확정 · 정식 공개 전 확정/);
-    assert.match(policy, /DPA 적용 여부/);
-    assert.match(policy, /메일 본문·첨부의 국외 처리 범위/);
-    const retention = await page.getByTestId('vercel-retention').innerText();
-    assert.match(retention, /최소 기간.*삭제하거나 익명화.*백업.*업체 자체 기준을 AdLens 문의정보의 보유기간으로 적용하지 않습니다/);
-    assert.match(await page.getByTestId('naver-retention').innerText(), /메일함에서 삭제한 때.*백업에서 사본이 삭제되는 때는 다를 수.*운영자의 문의 보유기간으로 적용하지 않습니다/);
-    assert.match(retention, /런타임 로그 조회·보관 한도를 모든 기록의 삭제 시점으로 볼 수는 없습니다/);
-    assert.match(await page.getByTestId('hosting-data-flow').innerText(), /Vercel이 접속정보.*네이버가 메일 정보.*별개.*자체 처리와 운영자 책임.*제3자 제공이 전혀 없거나 모든 외부 처리가 위탁이라고 확정하지 않습니다/);
-    assert.match(await page.getByTestId('vercel-visitor-data').innerText(), /IP 주소.*IP 기반 추정 위치.*시스템 구성정보.*브라우저·기기 정보.*보안/);
-    assert.match(await page.getByTestId('vercel-legal-review').innerText(), /Enterprise·Pro.*Hobby의 DPA 적용 여부를 확정하지 않습니다.*국외 처리 국가·수령자는 확인 중/);
-    for (const id of ['vercel-retention', 'vercel-visitor-data']) {
-      const official = page.getByTestId(id).getByRole('link', { name: /Vercel 개인정보 안내/ });
-      assert.equal(await official.getAttribute('href'), 'https://vercel.com/legal/privacy-notice');
-      assert.equal(await official.getAttribute('rel'), 'noopener noreferrer');
+    const retention = await page.getByTestId('provider-retention').innerText();
+    assert.match(retention, /업체의 공식 보유·삭제 기준.*문의정보의 보유기간으로 적용하지 않습니다.*메일함에서 삭제한 때.*백업에서 사본이 삭제되는 때는 다를 수.*Runtime Logs 한도를 모든/);
+    const table = page.getByTestId('provider-table');
+    assert.equal(await table.locator('tbody tr').count(), 2);
+    assert.match(await table.innerText(), /Vercel Inc.*호스팅.*네이버 주식회사.*수신·보관·회신/s);
+    assert.match(await page.getByTestId('vercel-visitor-data').innerText(), /IP 주소.*IP 기반 추정 위치.*시스템 구성정보.*독립 처리 범위를 운영자 지시.*확대하지 않습니다/);
+    assert.match(await page.getByTestId('provider-processing').innerText(), /해당 경로의 처리위탁은 해당하지 않습니다.*위탁 관리 대상으로 분류.*목적 달성 후.*삭제.*자체 계정·보안·서비스/);
+    assert.match(await page.getByTestId('international-transfers').innerText(), /해당 경로의 국외 이전은 해당하지 않습니다.*직접 수집.*운영자가 보유정보.*확대하지 않습니다/);
+    assert.match(await page.getByTestId('provider-review').innerText(), /위탁 문서·관리 요건.*국외 이전.*완결되지 않았습니다.*정책 링크만으로 충족했다고 간주하지 않으며/);
+    const config = require('../artifacts/adlens/config/publication.json');
+    for (const field of ['processingBasis', 'providerRetention', 'thirdPartyDisclosure', 'processors', 'internationalTransfers']) {
+      assert.equal(policy.split(config[field]).length - 1, 1, field + ' rendered exactly once');
     }
-    assert.match(await page.locator('#privacy-5').innerText(), /네이버 메일:.*문의 수신·보관·회신.*자체 계정·보안·서비스 기록.*책임이 없어지지는 않습니다/s);
-    assert.match(await page.getByTestId('provider-review').innerText(), /실제 처리위탁 해당 여부와 적용 계약.*메일 본문·첨부의 국외 처리 범위.*필수 고지는 아직 완결되지 않았습니다.*공식 정책 링크만으로 충족했다고 간주하지 않습니다/);
+    for (const link of await table.locator('a').all()) assert.equal(await link.getAttribute('rel'), 'noopener noreferrer');
     assert.deepEqual(await page.locator('#privacy-1 h3').allTextContents(), ['이용자 브라우저의 광고·캠페인 정보', '이메일 문의 정보', 'Vercel 접속정보']);
     for (const fact of [
       '광고 분석용 입력 데이터는 AdLens 운영자 서버로 전송되지 않습니다.',
@@ -96,11 +94,9 @@ const out = process.env.ADLENS_QA_DIR || path.join(require('node:os').tmpdir(), 
       '기기 클립보드', '회원가입·로그인 없이', 'IP 주소, 요청 주소',
       '광고·캠페인 데이터를 판매하거나 외부로 전송하지 않습니다',
       '이메일 발송 자체를 모든 개인정보 처리에 대한 동의로 간주하지 않습니다',
-      '위탁·제3자 제공 관계', '국외 처리 국가·수령자',
-      '수령자와 연락처', '거부 방법과 효과', '국외 수집·이전의 적용 범위와 법적 근거는 미확정',
       'Noto Sans KR', 'Space Grotesk', 'Google Fonts 외부 서버에 요청하지 않습니다',
       'localStorage 자체를 별도로 암호화하지는 않습니다', '계정 접근자 범위',
-      '추가 안전조치는 실제 적용 여부를 확인', '법령상 별도 동의나 안내',
+      '법령상 별도 동의나 안내',
     ]) assert.ok(policy.includes(fact), 'preserved privacy fact: ' + fact);
     const deadlines = await page.getByTestId('inquiry-deadlines').locator('li').allTextContents();
     assert.match(deadlines[0], /10일 이내.*정당한 사유.*제한·거절/);
@@ -108,7 +104,7 @@ const out = process.env.ADLENS_QA_DIR || path.join(require('node:os').tmpdir(), 
     assert.match(deadlines[2], /지체 없이.*10일 이내.*거절 사유와 이의제기/);
     assert.match(deadlines[3], /지체 없이.*법률상 예외.*지체 없이/);
     assert.match(await page.locator('#privacy-4').innerText(), /문의정보를 광고·홍보 목적으로 제공하거나 다른 이메일 주소로 자동 전달하지 않습니다/);
-    assert.match(await page.locator('#privacy-9').innerText(), /AI Model Training.*OFF.*프로젝트별 학습 토글은 표시되지 않는.*과거 공유가 소급 취소/);
+    assert.match(await page.locator('#privacy-9').innerText(), /AI Model Training.*OFF.*과거 공유가 소급 취소/);
     for (const phone of ['1833-6972', '118', '1301', '182']) assert.ok((await page.locator('#privacy-11').innerText()).includes(phone));
     pass('inquiry basis with limits, future operating policy, independent retention, rights procedure and incomplete provider disclosures');
     for (const width of [360, 768, 1280]) {

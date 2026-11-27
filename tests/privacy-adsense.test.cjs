@@ -10,27 +10,56 @@ function load(name) {
   loaded._compile(ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } }).outputText, file);
   return loaded.exports;
 }
-const { publicationErrors, assertPublication } = load('publication');
+const { publicationErrors, assertPublication, reviewRequirements } = load('publication');
 const { rejectLegacyAdvertising } = load('no-advertising');
 const draft = require('../artifacts/adlens/config/publication.json');
 let count = 0;
 function test(name, fn) { fn(); count++; console.log('PASS ' + name); }
 const approved = { ...draft, status: 'published', reviewed: true, operatorName: 'Fixture Operator', privacyOfficer: 'Fixture Officer', contactEmail: 'fixture@invalid.test', effectiveDate: '2026-11-19', processingBasis: 'Reviewed fixture', providerRetention: 'Reviewed fixture', thirdPartyDisclosure: 'Reviewed fixture', processors: 'Reviewed fixture', internationalTransfers: 'Reviewed fixture', rightsProcedure: 'Reviewed fixture', safetyMeasures: 'Reviewed fixture' };
+approved.legalReview = Object.fromEntries(Object.entries(reviewRequirements).map(([scope, keys]) => [scope, { applicability: 'applicable', reason: 'Reviewed test scope', evidence: ['fixture-reviewed-contract'], requirements: Object.fromEntries(keys.map(key => [key, 'met'])) }]));
 test('draft allowed in Preview', () => assert.doesNotThrow(() => assertPublication(draft, 'preview')));
 test('draft blocked in Production even with ads off', () => assert.throws(() => assertPublication(draft, 'production'), /blocked/));
 test('confirmed operational fields do not approve unresolved legal fields', () => {
   assert.match(draft.rightsProcedure, /이의.*문의 이메일.*재검토/);
   assert.match(draft.safetyMeasures, /2단계 인증.*자동 전달하지 않으며.*별도 백업을 사용하지 않습니다/);
   assert.match(draft.safetyMeasures, /계정 접근자 범위나 제공업체 내부 사본의 부재를 보장하지 않습니다/);
-  for (const field of ['processingBasis', 'providerRetention', 'thirdPartyDisclosure', 'processors', 'internationalTransfers']) {
-    assert.equal(draft[field], '');
-    assert.ok(publicationErrors({ ...draft, status: 'published', reviewed: true, effectiveDate: '2026-11-26' }).includes('Missing reviewed field: ' + field));
-  }
+  for (const field of ['processingBasis', 'providerRetention', 'thirdPartyDisclosure', 'processors', 'internationalTransfers']) assert.ok(draft[field].trim());
+  assert.equal(draft.legalReview.naverProcessing.applicability, 'applicable');
+  const errors = publicationErrors({ ...draft, status: 'published', reviewed: true, effectiveDate: '2026-11-26' });
+  assert.ok(errors.includes('Unmet requirement: naverProcessing.contract'));
+  assert.ok(errors.includes('Unresolved applicability: vercelTransfer'));
 });
 test('completed fixture passes publication guard', () => assert.deepEqual(publicationErrors(approved), []));
-for (const field of Object.keys(approved).filter(x => !['status', 'reviewed'].includes(x))) {
+for (const field of Object.keys(approved).filter(x => !['status', 'reviewed', 'legalReview'].includes(x))) {
   test('Production rejects missing ' + field, () => assert.throws(() => assertPublication({ ...approved, [field]: '' }, 'production')));
 }
+for (const scope of Object.keys(reviewRequirements)) {
+  test('missing scope blocked: ' + scope, () => {
+    const fixture = structuredClone(approved); delete fixture.legalReview[scope];
+    assert.throws(() => assertPublication(fixture, 'production'));
+  });
+  test('unknown scope cannot be approved: ' + scope, () => {
+    const fixture = structuredClone(approved); fixture.legalReview[scope].applicability = 'unknown';
+    assert.throws(() => assertPublication(fixture, 'production'));
+  });
+  test('unsupported non-applicability blocked: ' + scope, () => {
+    const fixture = structuredClone(approved); fixture.legalReview[scope] = {applicability:'not_applicable',reason:'',evidence:[],requirements:{}};
+    assert.throws(() => assertPublication(fixture, 'production'));
+  });
+  for (const requirement of reviewRequirements[scope]) test('pending requirement blocked: ' + scope + '.' + requirement, () => {
+    const fixture = structuredClone(approved); fixture.legalReview[scope].requirements[requirement] = 'pending';
+    assert.throws(() => assertPublication(fixture, 'production'));
+  });
+}
+test('evidenced non-applicable scopes need no inapplicable disclosure text', () => {
+  const fixture = structuredClone(approved);
+  for (const [scope, keys] of Object.entries(reviewRequirements)) fixture.legalReview[scope] = {applicability:'not_applicable',reason:'Fixture has no external processing path',evidence:['reviewed-fixture-data-flow'],requirements:Object.fromEntries(keys.map(key => [key,'not_applicable']))};
+  fixture.thirdPartyDisclosure = ''; fixture.processors = ''; fixture.internationalTransfers = '';
+  assert.deepEqual(publicationErrors(fixture), []);
+});
+test('malformed or removed review inventory fails closed', () => {
+  for (const legalReview of [undefined, null, {}, 'approved']) assert.throws(() => assertPublication({...approved, legalReview}, 'production'));
+});
 test('invalid date blocked', () => assert.ok(publicationErrors({ ...approved, effectiveDate: '2026-02-30' }).length));
 test('placeholder blocked', () => assert.ok(publicationErrors({ ...approved, operatorName: '미정' }).length));
 test('unreviewed complete fixture blocked', () => assert.throws(() => assertPublication({ ...approved, reviewed: false }, 'production')));

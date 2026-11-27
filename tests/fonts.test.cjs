@@ -46,10 +46,13 @@ test('all Korean syllables covered at all five existing weights', () => {
     for (let n = 0xac00; n <= 0xd7a3; n++) assert.ok(covered.has(n), 'missing Hangul ' + n.toString(16));
   }
 });
-test('draft and unconfirmed policy values remain unchanged', () => {
+test('draft remains blocked while confirmed policy text is populated', () => {
   const config = JSON.parse(fs.readFileSync(path.join(root, 'config/publication.json')));
   assert.equal(config.status, 'draft'); assert.equal(config.reviewed, false);
-  for (const key of ['effectiveDate', 'processingBasis', 'providerRetention', 'thirdPartyDisclosure', 'processors', 'internationalTransfers']) assert.equal(config[key], '');
+  assert.equal(config.effectiveDate, '');
+  for (const key of ['processingBasis', 'providerRetention', 'thirdPartyDisclosure', 'processors', 'internationalTransfers']) assert.ok(config[key].trim());
+  assert.equal(config.legalReview.naverProcessing.requirements.contract, 'pending');
+  assert.equal(config.legalReview.vercelTransfer.applicability, 'unknown');
   assert.match(fs.readFileSync(path.join(root, '.env.example'), 'utf8'), /^ADSENSE_MODE=off$/m);
 });
 console.log(`${count} font checks passed`);
