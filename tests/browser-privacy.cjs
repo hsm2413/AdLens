@@ -76,6 +76,8 @@ const out = process.env.ADLENS_QA_DIR || path.join(require('node:os').tmpdir(), 
     const retention = await page.getByTestId('provider-retention').innerText();
     assert.match(retention, /업체의 공식 보유·삭제 기준.*문의정보의 보유기간으로 적용하지 않습니다.*메일함에서 삭제한 때.*백업에서 사본이 삭제되는 때는 다를 수.*Runtime Logs 한도를 모든/);
     const table = page.getByTestId('provider-table');
+    assert.equal(policy.split('Vercel은 미국 및 기타 운영 지역에서 개인정보를 처리할 수 있습니다.').length - 1, 1);
+    assert.match(await page.getByTestId('vercel-processing-regions').innerText(), /개인정보 수집, 처리, 이용 및 보유.*공식 개인정보 안내.*일반적인 처리지역 안내.*국외 이전 국가가 확정됐다는 의미는 아닙니다/);
     assert.equal(await table.locator('tbody tr').count(), 2);
     assert.match(await table.innerText(), /Vercel Inc.*호스팅.*네이버 주식회사.*수신·보관·회신/s);
     assert.match(await page.getByTestId('vercel-visitor-data').innerText(), /IP 주소.*IP 기반 추정 위치.*시스템 구성정보.*독립 처리 범위를 운영자 지시.*확대하지 않습니다/);

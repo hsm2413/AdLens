@@ -97,6 +97,7 @@ export default function PrivacyPage() {
           </tbody>
         </table>
         <p data-testid="vercel-visitor-data">Vercel은 자체 목적의 접속정보·시스템 데이터 처리에 관해 IP 주소, IP 기반 추정 위치(도시·국가), 시스템 구성정보 등을 안내합니다. 브라우저·기기 정보와 요청·접속 기록은 사이트 제공 및 보안 등에 이용될 수 있습니다. 이 독립 처리 범위를 운영자 지시의 개인정보 처리까지 확대하지 않습니다. 자체 처리에 대한 권리행사는 <External href="https://datarequest.vercel.com/">Vercel Privacy Request Center</External>를 이용할 수 있습니다.</p>
+        <p data-testid="vercel-processing-regions">Vercel은 미국 및 기타 운영 지역에서 개인정보를 처리할 수 있습니다. Vercel의 개인정보 수집, 처리, 이용 및 보유에 관한 자세한 내용은 위 공식 개인정보 안내에서 확인할 수 있습니다. 이는 업체의 일반적인 처리지역 안내이며, AdLens 운영자 책임의 국외 이전 국가가 확정됐다는 의미는 아닙니다.</p>
         <p data-testid="provider-processing">{publication.processors}</p>
         <p>네이버 자체 정보의 권리행사는 <External href="https://help.naver.com/">네이버 고객센터</External>의 안내를 이용할 수 있습니다. 외부 서비스를 이용해도 운영자가 받은 문의정보에 대한 책임은 유지됩니다.</p>
         <p data-testid="international-transfers">{publication.internationalTransfers}</p>
