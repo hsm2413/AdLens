@@ -46,10 +46,10 @@ test('all Korean syllables covered at all five existing weights', () => {
     for (let n = 0xac00; n <= 0xd7a3; n++) assert.ok(covered.has(n), 'missing Hangul ' + n.toString(16));
   }
 });
-test('draft remains blocked while confirmed policy text is populated', () => {
+test('publication approval preserves unresolved legal review and font settings', () => {
   const config = JSON.parse(fs.readFileSync(path.join(root, 'config/publication.json')));
-  assert.equal(config.status, 'draft'); assert.equal(config.reviewed, false);
-  assert.equal(config.effectiveDate, '');
+  assert.equal(config.status, 'published'); assert.equal(config.reviewed, false);
+  assert.equal(config.effectiveDate, '2026-11-28'); assert.equal(config.deploymentApproval.approved, true);
   for (const key of ['processingBasis', 'providerRetention', 'thirdPartyDisclosure', 'processors', 'internationalTransfers']) assert.ok(config[key].trim());
   assert.equal(config.legalReview.naverProcessing.requirements.contract, 'pending');
   assert.equal(config.legalReview.vercelTransfer.applicability, 'unknown');

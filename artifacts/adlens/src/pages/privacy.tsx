@@ -29,7 +29,7 @@ function Reviewed({ text }: { text: string }) {
   return text ? <p className="whitespace-pre-line">{text}</p> : null;
 }
 export default function PrivacyPage() {
-  const draft = publication.status !== 'published' || !publication.reviewed;
+  const draft = publication.status !== 'published';
   useEffect(() => {
     const previous = document.title;
     document.title = '개인정보처리방침 | AdLens';
@@ -163,7 +163,7 @@ export default function PrivacyPage() {
       <Section index={12}>
         <p>시행일: <strong>{publication.effectiveDate || '미정 · 정식 Production 반영 시 확정'}</strong></p>
         <p>처리 목적·항목·외부 서비스 등이 변경되면 시행 전에 내용을 검토하고 이 페이지에 시행일과 변경 내용을 안내합니다. 법령상 별도 동의나 안내가 필요한 변경은 해당 절차를 이행한 후 적용해야 합니다.</p>
-        {draft && <p>이 초안은 실제 앱 코드 및 <External href="https://www.privacy.go.kr/front/bbs/bbsView.do?bbsNo=BBSMSTR_000000000049&amp;bbscttNo=20885">개인정보보호위원회 2026 개인정보 처리방침 작성지침</External>을 참고해 작성했습니다.</p>}
+        {<p>이 방침은 실제 앱 코드 및 <External href="https://www.privacy.go.kr/front/bbs/bbsView.do?bbsNo=BBSMSTR_000000000049&amp;bbscttNo=20885">개인정보보호위원회 2026 개인정보 처리방침 작성지침</External>을 참고해 작성했습니다.</p>}
       </Section>
     </div>
     <Link href="/" className="mt-8 inline-flex min-h-11 items-center rounded-lg border border-border bg-white px-4 text-sm font-bold text-primary">AdLens 홈으로</Link>

@@ -3,6 +3,7 @@ export type Publication = {
   effectiveDate: string; processingBasis: string; providerRetention: string;
   thirdPartyDisclosure: string; processors: string; internationalTransfers: string;
   rightsProcedure: string; safetyMeasures: string; reviewed: boolean;
+  deploymentApproval?: { approved: boolean; approvedBy: string; approvedOn: string; evidence: string; acceptedScopes: string[]; confirmedFailures: string[] };
   legalReview: Record<string, {
     applicability: string;
     reason: string;
@@ -63,7 +64,29 @@ export function publicationErrors(p: Publication): string[] {
 }
 export function assertPublication(p: Publication, environment: string): void {
   if (environment === 'production') {
-    const errors = publicationErrors(p);
+    const errors = deploymentErrors(p);
     if (errors.length) throw new Error('Production privacy publication blocked: ' + errors.join('; '));
   }
+}
+// Operator acceptance changes deployment policy, never the underlying legal assessment.
+export function deploymentErrors(p: Publication): string[] {
+  const errors = publicationErrors(p);
+  const a = p.deploymentApproval;
+  if (!a?.approved) return errors;
+  if (!reviewedText(a.approvedBy) || !reviewedText(a.evidence) || !/^\d{4}-\d{2}-\d{2}$/.test(a.approvedOn)
+    || !Number.isFinite(Date.parse(a.approvedOn)) || new Date(a.approvedOn).toISOString().slice(0, 10) !== a.approvedOn
+    || !Array.isArray(a.acceptedScopes) || !Array.isArray(a.confirmedFailures)) return [...errors, 'Invalid deployment approval'];
+  if (a.confirmedFailures.length) return [...errors, 'Confirmed failures block deployment'];
+  return errors.filter(error => {
+    if (error === 'Privacy policy is not reviewed/published') return p.status !== 'published';
+    for (const scope of a.acceptedScopes) {
+      if (!['vercelProcessing', 'vercelTransfer', 'naverProcessing', 'naverTransfer'].includes(scope)) continue;
+      const review = p.legalReview?.[scope];
+      if (error === 'Unresolved applicability: ' + scope && review?.applicability === 'unknown') return false;
+      for (const key of reviewRequirements[scope as keyof typeof reviewRequirements]) {
+        if (error === 'Unmet requirement: ' + scope + '.' + key && review?.requirements?.[key] === 'pending') return false;
+      }
+    }
+    return true;
+  });
 }

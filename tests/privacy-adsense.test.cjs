@@ -10,9 +10,10 @@ function load(name) {
   loaded._compile(ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } }).outputText, file);
   return loaded.exports;
 }
-const { publicationErrors, assertPublication, reviewRequirements } = load('publication');
+const { publicationErrors, assertPublication, reviewRequirements, deploymentErrors } = load('publication');
 const { rejectLegacyAdvertising } = load('no-advertising');
-const draft = require('../artifacts/adlens/config/publication.json');
+const actual = require('../artifacts/adlens/config/publication.json');
+const draft = {...actual, status:'draft', reviewed:false, effectiveDate:'', deploymentApproval:undefined};
 let count = 0;
 function test(name, fn) { fn(); count++; console.log('PASS ' + name); }
 const approved = { ...draft, status: 'published', reviewed: true, operatorName: 'Fixture Operator', privacyOfficer: 'Fixture Officer', contactEmail: 'fixture@invalid.test', effectiveDate: '2026-11-19', processingBasis: 'Reviewed fixture', providerRetention: 'Reviewed fixture', thirdPartyDisclosure: 'Reviewed fixture', processors: 'Reviewed fixture', internationalTransfers: 'Reviewed fixture', rightsProcedure: 'Reviewed fixture', safetyMeasures: 'Reviewed fixture' };
@@ -41,7 +42,7 @@ test('no separate disclosure does not approve hosting or mail processing', () =>
   }
 });
 test('completed fixture passes publication guard', () => assert.deepEqual(publicationErrors(approved), []));
-for (const field of Object.keys(approved).filter(x => !['status', 'reviewed', 'legalReview'].includes(x))) {
+for (const field of Object.keys(approved).filter(x => !['status', 'reviewed', 'legalReview', 'deploymentApproval'].includes(x))) {
   test('Production rejects missing ' + field, () => assert.throws(() => assertPublication({ ...approved, [field]: '' }, 'production')));
 }
 for (const scope of Object.keys(reviewRequirements)) {
@@ -89,3 +90,9 @@ test('ads.txt is static comment only', () => {
   assert.doesNotMatch(value, /pub-|DIRECT|RESELLER|<html/i);
 });
 console.log(count + ' publication/privacy checks passed');
+
+test('operator approval permits deployment without certifying legal review', () => { assert.deepEqual(deploymentErrors(actual), []); assert.ok(publicationErrors(actual).length); assert.equal(actual.reviewed, false); });
+for (const key of ['contract','safeguards']) test('confirmed or malformed failure is never accepted: '+key, () => { const p=structuredClone(actual); p.legalReview.naverProcessing.requirements[key]='unmet'; assert.ok(deploymentErrors(p).length); });
+test('recorded confirmed failures block deployment', () => { const p=structuredClone(actual); p.deploymentApproval.confirmedFailures=['fixture confirmed failure']; assert.ok(deploymentErrors(p).length); });
+test('missing approval and missing scope still block deployment', () => { const p=structuredClone(actual); p.deploymentApproval.approved=false; assert.ok(deploymentErrors(p).length); p.deploymentApproval.approved=true; delete p.legalReview.naverProcessing; assert.ok(deploymentErrors(p).length); });
+test('operator cannot accept missing notice or evidence', () => { for(const field of ['contactEmail','internationalTransfers']) { const p=structuredClone(actual); p[field]=''; assert.ok(deploymentErrors(p).length); } const p=structuredClone(actual); p.legalReview.vercelTransfer.evidence=[]; assert.ok(deploymentErrors(p).length); });
