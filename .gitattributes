@@ -1,0 +1,3 @@
+# Preserve upstream license bytes (including their original line endings/spaces).
+artifacts/adlens/public/fonts/*-OFL.txt -text whitespace=-blank-at-eol
+artifacts/adlens/public/fonts/*.woff2 binary
