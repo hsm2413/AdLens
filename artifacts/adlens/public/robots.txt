@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+Sitemap: https://ad-lens-alpha.vercel.app/sitemap.xml

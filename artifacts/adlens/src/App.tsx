@@ -1,3 +1,4 @@
+import { SeoMetadata } from './components/seo-metadata';
 import { calculateMetrics, calculateExtendedMetrics } from './lib/metrics';
 import { CampaignWorkspace } from './components/campaign-workspace';
 import { formatNumericInput } from './lib/numeric-safety';
@@ -1163,6 +1164,7 @@ function App() {
 
   return (
     <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
+      <SeoMetadata />
       <RoutedErrorBoundary>
         <Router
           draft={draft}
