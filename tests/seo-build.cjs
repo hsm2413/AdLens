@@ -9,6 +9,11 @@ for (const route of ['', 'input', 'privacy', 'dashboard', 'diagnosis', 'simulati
   assert.ok(html.includes('rel="canonical" href="https://ad-lens-alpha.vercel.app/' + route + '"'));
   assert.equal((html.match(/rel="canonical"/g)||[]).length, 1);
   assert.ok(html.includes('<h1>'));
+  const descriptions = [...html.matchAll(/<meta (?:name="description"|property="og:description"|name="twitter:description") content="([^"]*)"/g)].map(match => match[1]);
+  assert.equal(descriptions.length, 3);
+  assert.ok(descriptions.every(value => [...value].length <= 80));
+  assert.equal(new Set(descriptions).size, 1, 'initial descriptions must agree');
+  if (!route) assert.equal(descriptions[0], 'CTR·CPC·CVR·CPA·ROAS 계산부터 광고 성과 진단, 광고 예산 계산 및 캠페인 비교까지 무료로 이용하세요.');
   const schema=JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
   assert.equal(schema['@type'], 'WebApplication'); assert.equal(schema.offers.price,'0');
   assert.equal(html.includes('noindex, nofollow'), preview || !['','input','privacy'].includes(route));
