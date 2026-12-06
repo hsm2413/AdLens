@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '../artifacts/adlens/dist/public');
 const preview = process.env.SEO_TEST_PREVIEW === '1';
-for (const route of ['', 'input', 'privacy', 'dashboard', 'diagnosis', 'simulation', 'campaigns', 'compare']) {
+for (const route of ['', 'features', 'input', 'privacy', 'dashboard', 'diagnosis', 'simulation', 'campaigns', 'compare']) {
   const html = fs.readFileSync(path.join(root, route, 'index.html'), 'utf8');
   assert.match(html, /name="naver-site-verification" content="019e9bf254f6e72909c94c3d2e762d4e719b5933"/);
   assert.ok(html.includes('rel="canonical" href="https://ad-lens-alpha.vercel.app/' + route + '"'));
@@ -16,7 +16,7 @@ for (const route of ['', 'input', 'privacy', 'dashboard', 'diagnosis', 'simulati
   if (!route) assert.equal(descriptions[0], 'CTR·CPC·CVR·CPA·ROAS 계산부터 광고 성과 진단, 광고 예산 계산 및 캠페인 비교까지 무료로 이용하세요.');
   const schema=JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
   assert.equal(schema['@type'], 'WebApplication'); assert.equal(schema.offers.price,'0');
-  assert.equal(html.includes('noindex, nofollow'), preview || !['','input','privacy'].includes(route));
+  assert.equal(html.includes('noindex, nofollow'), preview || !['','features','input','privacy'].includes(route));
 }
 const sitemap=fs.readFileSync(path.join(root,'sitemap.xml'),'utf8');
 assert.equal((sitemap.match(/<url>/g)||[]).length,3);

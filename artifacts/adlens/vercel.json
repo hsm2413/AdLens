@@ -24,6 +24,10 @@
   ],
   "rewrites": [
     {
+      "source": "/features",
+      "destination": "/features/index.html"
+    },
+    {
       "source": "/input",
       "destination": "/input/index.html"
     },
