@@ -6,6 +6,7 @@ const ts = require('typescript');
 
 const root = path.resolve(__dirname, '..');
 const app = fs.readFileSync(path.join(root, 'artifacts/adlens/src/App.tsx'), 'utf8');
+const entry = fs.readFileSync(path.join(root, 'artifacts/adlens/src/pages/entry.tsx'), 'utf8');
 const enginePath = path.join(root, 'artifacts/adlens/src/lib/decision-engine.ts');
 const js = ts.transpileModule(fs.readFileSync(enginePath, 'utf8'), {
   fileName: enginePath,
@@ -21,13 +22,13 @@ let count = 0;
 const verify = (label, fn) => { fn(); count++; console.log(`PASS ${label}`); };
 const expected = [
   '광고비 차감 후 매출', '객단가 (AOV)', '1,000회 노출당 수익 (RPM)',
-  '클릭당 수익(RPC)', '광고비 비중(ACOS)', '광고 성과를 계산하세요',
+  '클릭당 수익(RPC)', '광고비 비중(ACOS)', '광고의 숫자를,',
   '광고-랜딩페이지 메시지 일치', '함께 확인할 지표',
   '02. 1차 A/B 테스트', '03. 2차 A/B 테스트',
-  '광고 예산 계산기', 'A/B 테스트까지 한 번에 연결해 줍니다.',
-  '광고 성과 계산부터 개선 방향까지', '광고비 대비 매출 비율을 나타낸 값입니다.',
+  '광고 예산 계산기', '성과 진단, 광고 예산 계산기와 캠페인 비교까지',
+  '클릭하여 시작', '광고비 대비 매출 비율을 나타낸 값입니다.',
 ];
-for (const label of expected) verify(`contains ${label}`, () => assert.ok(app.includes(label) || (label === '광고-랜딩페이지 메시지 일치' && fs.readFileSync(enginePath, 'utf8').includes(label))));
+for (const label of expected) verify(`contains ${label}`, () => assert.ok(app.includes(label) || entry.includes(label) || (label === '광고-랜딩페이지 메시지 일치' && fs.readFileSync(enginePath, 'utf8').includes(label))));
 verify('old generic simulation label replaced', () => assert.ok(!app.includes('예산 시뮬레이션')));
 verify('old warning under each simulation result removed', () => {
   for (const item of ['현재 클릭 효율 유지 가정', '현재 전환 효율 유지 가정', '현재 매출 효율 유지 가정']) assert.ok(!app.includes(item));
