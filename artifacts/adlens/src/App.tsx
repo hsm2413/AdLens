@@ -1,3 +1,4 @@
+import { StartPage, FeaturePage } from './pages/entry';
 import { SeoMetadata } from './components/seo-metadata';
 import { calculateMetrics, calculateExtendedMetrics } from './lib/metrics';
 import { CampaignWorkspace } from './components/campaign-workspace';
@@ -284,6 +285,7 @@ function Shell({ children }: { children: ReactNode }) {
   useEffect(() => {
     debugLog('route.change', { nextUrl: location, component: 'Shell' });
   }, [location]);
+  const entry = location === '/' || location === '/features';
   const steps = [
     { path: '/input', label: '데이터 입력', num: '01' },
     { path: '/dashboard', label: '성과 분석', num: '02' },
@@ -301,18 +303,18 @@ function Shell({ children }: { children: ReactNode }) {
             <span className="display-font text-[21px] font-bold tracking-[-0.065em] text-foreground">AdLens<span className="text-primary">.</span></span>
             <span className="ml-2 hidden rounded-md bg-muted px-2 py-1 text-[10px] font-bold tracking-wide text-muted-foreground lg:inline">MARKETING LAB</span>
           </Link>
-          <Link href="/input" className="hidden items-center gap-2 rounded-lg border border-primary/20 px-3 py-2 text-xs font-bold text-primary no-underline transition-colors hover:bg-primary/5 sm:flex">
-            <Calculator size={15} /> 계산기 열기 <ArrowRight size={14}/>
+          <Link href="/features" className="hidden items-center gap-2 rounded-lg border border-primary/20 px-3 py-2 text-xs font-bold text-primary no-underline transition-colors hover:bg-primary/5 sm:flex">
+            <Layers3 size={15} /> 기능 선택 <ArrowRight size={14}/>
           </Link>
         </div>
-        <nav aria-label="주요 메뉴" className="mx-auto grid max-w-7xl grid-cols-2 gap-1 border-t border-border/70 px-4 py-1.5 sm:grid-cols-3 lg:flex lg:flex-wrap lg:px-8">
+        {!entry && <nav aria-label="주요 메뉴" className="mx-auto grid max-w-7xl grid-cols-2 gap-1 border-t border-border/70 px-4 py-1.5 sm:grid-cols-3 lg:flex lg:flex-wrap lg:px-8">
           {steps.map((step) => (
             <Link key={step.path} href={step.path} data-testid={`link-nav-${step.path.slice(1)}`} aria-current={location === step.path ? 'page' : undefined}
               className={`flex min-h-11 min-w-0 items-center rounded-lg px-3 py-2 text-[12px] font-semibold no-underline transition-colors hover:bg-primary/5 lg:text-[13px] ${location === step.path ? 'bg-primary/10 text-primary' : 'text-muted-foreground'}`}>
               {step.num} {step.label}
             </Link>
           ))}
-        </nav>
+        </nav>}
       </header>
       <main>{children}</main>
       <footer className="mx-auto mt-8 flex max-w-7xl flex-col gap-4 border-t border-border px-5 pb-9 pt-6 text-xs text-muted-foreground lg:flex-row lg:items-center lg:justify-between lg:px-8">
@@ -357,61 +359,6 @@ function SectionKicker({ number, children }: { number: string; children: ReactNo
   );
 }
 
-function HomePage() {
-  const [, setLocation] = useLocation();
-  useDebugLifecycle('HomePage');
-  const demo = { spend: 500000, impressions: 100000, clicks: 2500, conversions: 100, revenue: 2000000 };
-  const metrics = calculateExtendedMetrics(demo);
-  return (
-    <div className="mx-auto max-w-7xl px-5 pb-10 pt-10 lg:px-8 lg:pb-20 lg:pt-16">
-      <section className="grid items-center gap-8 lg:grid-cols-[1.05fr_.95fr] lg:gap-12">
-        <div className="animate-rise-in">
-          <span className="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-primary/5 px-3 py-1.5 text-[11px] font-bold text-primary"><span className="h-1.5 w-1.5 rounded-full bg-accent"/> FREE MARKETING ANALYTICS TOOL</span>
-          <h1 className="mt-6 text-[clamp(2.4rem,5.3vw,4.45rem)] font-extrabold leading-[1.15] tracking-[-0.075em] text-foreground">
-            복잡한 광고 성과,<br/><span className="text-primary">한눈에 분석하세요.</span>
-          </h1>
-          <p className="mt-5 max-w-lg text-sm leading-7 text-muted-foreground sm:text-base">광고비부터 매출까지 5가지 데이터로 광고 성과를 계산하세요. 목표 ROAS를 정하면 필요한 개선 폭과 검증할 A/B 테스트까지 한 번에 연결해 줍니다.</p>
-          <div className="mt-7 flex flex-wrap items-center gap-3">
-            <PrimaryButton onClick={() => debugSetLocation(setLocation, '/input', 'home CTA click')} testId="button-start-analysis">무료로 성과 계산하기 <ArrowRight size={17}/></PrimaryButton>
-            <span className="flex items-center gap-1.5 text-xs text-muted-foreground"><ShieldCheck size={15} className="text-accent"/> 회원가입 없이 · 브라우저 내 계산</span>
-          </div>
-          <div className="mt-8 flex flex-wrap gap-3 text-[11px] font-semibold text-muted-foreground">
-            {['실시간 KPI 계산', '목표 ROAS 역산', 'A/B 테스트 · 광고 예산 계산기'].map(item => <span key={item} className="flex items-center gap-1.5"><Check size={14} className="text-primary"/>{item}</span>)}
-          </div>
-        </div>
-        <div className="animate-rise-in-delay-2 overflow-hidden rounded-[20px] border border-border bg-white shadow-[0_22px_65px_hsl(216_48%_31%_/_0.09)]">
-          <div className="flex items-center justify-between border-b border-border px-6 py-4">
-            <div><p className="text-xs font-bold text-foreground">캠페인 성과 미리보기</p><p className="mt-0.5 text-[11px] text-muted-foreground">실제 입력 전 확인하는 샘플 데이터입니다.</p></div>
-            <span className="rounded-full bg-primary/10 px-2.5 py-1 text-[10px] font-bold text-primary">SAMPLE DATA</span>
-          </div>
-          <div className="grid grid-cols-2 gap-3 p-5 sm:p-6">
-            <div className="col-span-2 rounded-xl bg-[#f0f6ff] p-5">
-              <div className="flex items-center justify-between"><span className="text-xs font-semibold text-muted-foreground">광고 수익률 · ROAS</span><ChartNoAxesCombined size={19} className="text-primary"/></div>
-              <div className="display-font mt-2 text-[44px] font-bold leading-none tracking-[-0.06em] text-primary">{formatPercent(metrics.roas, 0)}</div>
-              <p className="mt-2 text-[11px] text-muted-foreground">광고비 {formatWon(demo.spend)} · 매출 {formatWon(demo.revenue)}</p>
-            </div>
-            {[['CTR', formatPercent(metrics.ctr, 2), '클릭률'], ['CPC', formatWon(metrics.cpc), '클릭당 비용'], ['CVR', formatPercent(metrics.cvr, 2), '전환율'], ['CPA', formatWon(metrics.cpa), '전환당 비용']].map(([key, value, label]) => (
-              <div key={key} className="rounded-xl border border-border bg-white p-4"><p className="text-[11px] text-muted-foreground">{label} <span className="font-bold text-primary">{key}</span></p><p className="display-font mt-2 text-[23px] font-bold tracking-tight text-foreground">{value}</p></div>
-            ))}
-          </div>
-          <div className="flex items-center justify-between border-t border-border bg-muted/40 px-6 py-3 text-[11px] text-muted-foreground"><span>광고 성과 계산부터 개선 방향까지</span><span className="flex items-center gap-1 font-bold text-primary">AdLens Analysis <ArrowRight size={13}/></span></div>
-        </div>
-      </section>
-      <section className="mt-14 grid gap-4 border-t border-border pt-9 sm:grid-cols-3 lg:mt-20">
-        {[
-          { icon: Calculator, n: '01', title: '실시간 계산', body: '광고 데이터 5개만 입력하면 핵심 지표와 세부 계산값을 확인합니다.' },
-          { icon: Gauge, n: '02', title: '목표 기반 의사결정', body: '목표 ROAS 달성에 필요한 전환수·전환율·CPC를 역산합니다.' },
-          { icon: Compass, n: '03', title: 'A/B 테스트 · 광고 예산 계산기', body: '가설과 성공 기준을 정한 뒤 예산을 변경했을 때의 예상 성과를 확인합니다.' },
-        ].map(({ icon: Icon, n, title, body }) => (
-          <div key={n} className="rounded-xl border border-border bg-white p-6 shadow-sm" data-testid={`card-how-${n}`}>
-            <div className="mb-5 flex items-center justify-between"><span className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary"><Icon size={19}/></span><span className="display-font text-sm font-bold text-border">{n}</span></div>
-            <h2 className="text-[15px] font-bold">{title}</h2><p className="mt-2 text-xs leading-6 text-muted-foreground">{body}</p>
-          </div>
-        ))}
-      </section>
-    </div>
-  );
-}
 
 function InputPage({ draft, setDraft, setCampaign }: {
   draft: CampaignDraft;
@@ -1110,9 +1057,10 @@ function Router({
 }) {
   const [route] = useLocation();
   return (
-    <Shell>{route !== '/privacy' && <CampaignWorkspace draft={draft} campaign={campaign} setDraft={setDraft} setCampaign={setCampaign} setSimulationBudget={setSimulationBudget} />}
+    <Shell>{!['/privacy', '/', '/features'].includes(route) && <CampaignWorkspace draft={draft} campaign={campaign} setDraft={setDraft} setCampaign={setCampaign} setSimulationBudget={setSimulationBudget} />}
       <Switch>
-        <Route path="/" component={HomePage} />
+        <Route path="/" component={StartPage} />
+        <Route path="/features" component={FeaturePage} />
         <Route path="/privacy" component={PrivacyPage} />
         <Route path="/input">
           <InputPage
